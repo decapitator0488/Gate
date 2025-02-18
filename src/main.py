@@ -1,7 +1,9 @@
 import receiver
+from modules.config import dirs_config
 
 def main():
-    receiver.start()
+    print(dirs_config)
+
 
 if __name__ == '__main__':
     main()

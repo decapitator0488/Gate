@@ -9,7 +9,8 @@ class Configuration():
         self.path_to_conf = path_to_config_file
         self.path_to_base_conf = path_to_base_config_file
     
-    def __integrity_check(self, config: dict, base_config: dict):
+    
+    def __integrity_check(self, config: dict, base_config: dict) -> dict:
         for key in base_config.keys():
             if key not in config:
                 config[key] = base_config[key]
@@ -19,29 +20,33 @@ class Configuration():
                 elif config[key] == "":
                     config[key] = base_config[key]
     
-    def load_config(self) -> dict:
+    @staticmethod
+    def get_config(path_to_config_file: str) -> dict:
         try:
-            with open(self.path_to_conf) as config_file:
+            with open(path_to_config_file) as config_file:
                 config = json.load(config_file)
-            with open(self.path_to_conf) as base_config_file:
-                base_config = json.load(base_config_file)
         except Exception as e:
-            print(e)
+            print('Ошибка при чтении файла конфигурации. Путь {}. Ошибка {}'.format(path_to_config_file, e))
             exit()
         else:
-            self.__integrity_check(config, base_config)
             return config
+    
+    
+    def load_config(self) -> dict:
+        config = self.get_config(self.path_to_conf)
+        base_config = self.get_config(self.path_to_base_conf)
+        
+        self.__integrity_check(config, base_config)
+        return config
 
 
 class VerifySettings():
-    """
-    """
-    def validation_paths(config: dict, default_config: dict) -> dict:
+    def validation_paths(self, config: dict, base_config: dict) -> dict:
         """Функция проверки корректных путей в файле конфигурации
 
         Args:
             config (dict): Конфигурация из файла
-            default_config (dict): Базовая конфигурация
+            base_config (dict): Базовая конфигурация
 
         Returns:
             dict: Конфигурация с верифицированными путями
@@ -55,22 +60,16 @@ class VerifySettings():
             Returns:
                 dict: Конфигурация с валидными целочисленными значениями 
             """
-            if os.path.isabs(path) is False:
-                print_debug_log("Заданный в файле конфигурации путь {} не может быть создан, будет использовано стандартный".format(path))
-                return False
-            else:
-                print_debug_log("Путь ликвидный {}".format(path))
-                return True
+            if os.path.isabs(path) is False: return False
+            else: return True
         
         
         for key, value in config.items():
             if isinstance(value, dict):
-                validation_paths(config[key], default_config[key])
+                self.validation_paths(config[key], base_config[key])
             else:
-                if "Path" in key:
-                    print_debug_log(key)
-                    if validation_path(config[key]) is False:
-                        config[key] = default_config[key]
+                if validation_path(config[key]) is False:
+                    config[key] = base_config[key]
         
 
 
@@ -89,3 +88,5 @@ fc = Configuration(path_to_func_conf, PATH_TO_BASE_FUNC_SETTINGS_CONFIG)
 dirs_config = dc.load_config()
 func_config = fc.load_config()
 
+vs = VerifySettings()
+dirs_config = vs.validation_paths(dirs_config, Configuration.get_config(PATH_TO_BASE_DIRS_SETTINGS_CONFIG))
