@@ -70,23 +70,3 @@ class VerifySettings():
             else:
                 if validation_path(config[key]) is False:
                     config[key] = base_config[key]
-        
-
-
-PATH_TO_BASE_DIRS_SETTINGS_CONFIG = os.path.join('etc', 'GateApp', 'base_dirs_setting.json')
-PATH_TO_BASE_FUNC_SETTINGS_CONFIG = os.path.join('etc', 'GateApp', 'base_func_setting.json')
-DIRS_CONFIG_FILE_NAME = 'dirs_config.json'
-FUNC_CONFIG_FILE_NAME = 'func_config.json'
-
-core_dir = (os.path.abspath(os.curdir))
-path_to_dirs_conf = os.path.join(core_dir, DIRS_CONFIG_FILE_NAME)
-path_to_func_conf = os.path.join(core_dir, FUNC_CONFIG_FILE_NAME)
-
-dc = Configuration(path_to_dirs_conf, PATH_TO_BASE_DIRS_SETTINGS_CONFIG)
-fc = Configuration(path_to_func_conf, PATH_TO_BASE_FUNC_SETTINGS_CONFIG)
-
-dirs_config = dc.load_config()
-func_config = fc.load_config()
-
-vs = VerifySettings()
-dirs_config = vs.validation_paths(dirs_config, Configuration.get_config(PATH_TO_BASE_DIRS_SETTINGS_CONFIG))

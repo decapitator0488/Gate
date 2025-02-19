@@ -1,0 +1,59 @@
+{
+    "DirectoriesSettings":{
+        "SettingExchangeDirectories":{
+            "PathToDirInMedo": "/GateApp/share/Medo/IN",
+            "PathToDirOutMedo": "/GateApp/share/Medo/OUT",
+ 
+            "PathToDirInServerSed": "/GateApp/share/ServerSed/InSed",
+            "PathToDirOutServerSed": "/GateApp/share/ServerSed/OutSed",
+
+            "PathToDirInArmDsp": "/GateApp/share/ArmDsp/InDsp",
+            "PathToDirOutArmDsp": "/GateApp/share/ArmDsp/OutDsp"
+        },
+
+        "SettingDirectoriesForInfoMsg":{
+            "PathToDirForInfoFilesInServerSed": "/GateApp/share/ServerSed/InInfoSed",
+            "PathToDirForInfoFilesOutServerSed": "/GateApp/share/ServerSed/OutInfoSed",
+
+            "PathToDirForInfoFilesInArmDsp": "/GateApp/share/ArmDsp/InInfoDsp",
+            "PathToDirForInfoFilesOutArmDsp": "/GateApp/share/ArmDsp/OutInfoDsp"
+        },
+
+        "SettingDirectoriesForBackups":{           
+            "PathToDirForAllBackupsInPkg": "/usr/lib/GateApp/backup/in",
+            "PathToDirForAllBackupsOutPkg": "/usr/lib/GateApp/backup/out",
+
+            "PathToDirForBackupsFilerBlackList": "/usr/lib/GateApp/blocked/CheckAccess",
+            "PathToDirForBackupsFilerDump": "/usr/lib/GateApp/blocked/Dump",
+            "PathToDirForBackupsFilterHash": "/usr/lib/GateApp/blocked/Hash",
+            "PathToDirForBackupsFilterVirus": "/usr/lib/GateApp/blocked/Virus",
+            "PathToDirForBackupsFilerContent": "/usr/lib/GateApp/blocked/Content",
+            "PathToDirForBackupsFilerWhiteList": "/usr/lib/GateApp/blocked/WhiteList",
+            "PathToDirForBackupsFilerZip": "/usr/lib/GateApp/blocked/Zip",
+            "PathToDirForBackupsFilerDsp": "/usr/lib/GateApp/blocked/Dsp"
+        },
+
+        "SettingTmpDirectories":{
+            "SettingDirectoriesForExternalProcessing":{
+                "PathToDirForExternalProcessingFromMedo": "/usr/lib/GateApp/tmp/external/externalIn",
+                "PathToDirForExternalProcessingFromServerSed": "/usr/lib/GateApp/tmp/external/externalOutSed",
+                "PathToDirForExternalProcessingFromArmDsp": "/usr/lib/GateApp/tmp/external/externalOutDsp"
+            },
+
+            "PathToDirCreateInfoFiles": "/usr/lib/GateApp/tmp/InfoFiles",
+            
+            "PathToDirCreateAcknowledgment": "/usr/lib/GateApp/tmp/tmpAcknowledgment",
+
+            "PathToTmpDirUnpackZipFiles": "/usr/lib/GateApp/tmp/tmpZipUnpack",
+            
+            "PathToTmpDirHandlerPkgFromMedo": "/usr/lib/GateApp/tmp/tmpIn",
+            "PathToTmpDirHandlerPkgFromServerSed": "/usr/lib/GateApp/tmp/tmpOutSed",
+            "PathToTmpDirHandlerPkgFromArmDsp": "/usr/lib/GateApp/tmp/tmpOutDsp",
+            
+            "PathToTmpDirStoragePkgForServerSed": "/usr/lib/GateApp/tmp/sedBackupPkg",
+            "PathToTmpDirStorageInfoFilesForServerSed": "/usr/lib/GateApp/tmp/sedBackupInfoFiles",
+            "PathToTmpDirStorageInfoFilesFromServerSed": "/usr/lib/GateApp/tmp/fromSedBackupInfoFiles"
+            
+        }
+    }
+}

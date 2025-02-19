@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from utils.searcher import get_pkgs_list
 from utils.fs import mv
+from utils.constants import MEDO_IN, SED_OUT, DSP_OUT, TMP_MEDO, TMP_SED, TMP_DSP
 
 
 class Receiver():
@@ -82,6 +83,7 @@ class Receiver():
             if check_valid_pkg(path_to_pkg) is True and counter <= max_chunk:
                 counter += 1
                 valid_pkgs_list.append(path_to_pkg)
+        
         return valid_pkgs_list
                 
 
@@ -90,7 +92,7 @@ class Receiver():
         """
         # Получаем кол-во ядер процессора для регулировки кол-ва создаваемых потоков
         cpu_count = os.cpu_count() or 1  # Получаем количество доступных CPU
-        max_workers = cpu_count * 32  # Увеличиваем количество потоков для I/O-bound задач
+        max_workers = cpu_count * 8  # Увеличиваем количество потоков для I/O-bound задач
         
         # Получаем порцию валидных пакетов
         valid_pkgs_list = self.__get_valid_pkgs_list()
@@ -105,20 +107,12 @@ class Receiver():
                 executor.submit(mv, path_to_pkg, self.path_to_tmp_dir)
 
 
-def start():
-    medo_in = '/GateApp/share/Medo/IN'
-    sed_out = '/GateApp/share/ServerSed/OutSed'
-    dsp_out = '/GateApp/share/ArmDsp/OutDsp'
-    
-    tmp_in = '/usr/lib/GateApp/tmp/tmpIn'
-    tmp_out_sed = '/usr/lib/GateApp/tmp/tmpOutSed'
-    tmp_out_dsp = '/usr/lib/GateApp/tmp/tmpOutDsp'
-    
+def start():  
     # Создаем структуру состоящую из директории поиска и временной директории для обработки для каждого направления движения пакетов.
     paths = {
-        medo_in : tmp_in,
-        sed_out : tmp_out_sed,
-        dsp_out : tmp_out_dsp
+        MEDO_IN : TMP_MEDO,
+        SED_OUT : TMP_SED,
+        DSP_OUT : TMP_DSP
     }
     
     # Запускаем процесс отдельный процесс для каждого направления

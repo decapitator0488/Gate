@@ -1,0 +1,58 @@
+{
+    "FunctionalSettings": {
+        "OperatingMode": 2,
+
+        "SettingForFirsOperatingMod": {},
+
+        "SettingForSecondOperatingMod":{
+            "SendingMode": 2,
+            "HeartBeat": false,
+
+            "SettingForFirstSendingMode":{
+                "CreateNullFiles": true
+            }
+        },
+        
+        "FilterSettings": {
+            "UseHashFiler": true,
+            "UseContentFiler": true,
+            "UseWhiteListFiler": true
+        },
+
+        "GeneralSettings":{
+            "DirectoryPollingFrequency": 30,
+
+            "MessageReceiptDelay": 180,
+
+            "HashSettings":{
+                "HashType": "crc32",
+                "CountingFrequencyHash": 5,
+                "MaxHashCounter": 20,
+                "BackupHashFilterMsg": true,
+                "AcceptHashFilerMsg": false
+            },
+
+            "CountMaxZipFileInMsg": 16,
+            "CountMaxZipFileNestingInMsg": 3,
+
+            "UseInfoMsg": false,
+
+            "UseEmailNotification": false,
+            "EmailSettings":{
+                "EmailRecipientNotifications": "",
+                "IpAddressSMTPServer": "",
+                "Port": "",
+                "lUseTLS": false,
+                "UseSSL": false,
+                "PathToCredentialsFile": "",
+                "EmailGate": ""
+            },
+
+            "BoolUseAutoResponse": false,
+            "AutoResponseSettings":{
+                "UIDOrganization": "",
+                "NameOrganization": ""
+            }
+        }
+    }
+}
