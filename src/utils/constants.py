@@ -62,4 +62,4 @@ TMP_SED = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['Pa
 TMP_DSP = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirHandlerPkgFromArmDsp']
 STORAGE_PKG = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirStoragePkgForServerSed']
 STORAGE_INFO_FILES_IN = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirStorageInfoFilesForServerSed']
-STORAGE_INFO_FILES_OUT = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirStorageInfoFilesFromServerSed']
+STORAGE_INFO_FILES_OUT = verify_dirs_config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirStorageInfoFilesFromServerSed']    
