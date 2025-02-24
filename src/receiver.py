@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from utils.searcher import get_pkgs_list
 from utils.fs import mv
-from utils.constants import MEDO_IN, SED_OUT, DSP_OUT, TMP_MEDO, TMP_SED, TMP_DSP
+from utils.constants import *
 
 
 class Receiver():
