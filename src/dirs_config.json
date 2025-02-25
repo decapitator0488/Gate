@@ -1,0 +1,59 @@
+{
+    "DirectoriesSettings":{
+        "SettingExchangeDirectories":{
+            "PathToDirInMedo": "",
+            "PathToDirOutMedo": "",
+ 
+            "PathToDirInServerSed": "",
+            "PathToDirOutServerSed": "",
+
+            "PathToDirInArmDsp": "",
+            "PathToDirOutArmDsp": ""
+        },
+
+        "SettingDirectoriesForInfoMsg":{
+            "PathToDirForInfoFilesInServerSed": "",
+            "PathToDirForInfoFilesOutServerSed": "",
+
+            "PathToDirForInfoFilesInArmDsp": "",
+            "PathToDirForInfoFilesOutArmDsp": ""
+        },
+
+        "SettingDirectoriesForBackups":{           
+            "PathToDirForAllBackupsInPkg": "",
+            "PathToDirForAllBackupsOutPkg": "",
+
+            "PathToDirForBackupsFilerBlackList": "",
+            "PathToDirForBackupsFilerDump": "",
+            "PathToDirForBackupsFilterHash": "",
+            "PathToDirForBackupsFilterVirus": "",
+            "PathToDirForBackupsFilerContent": "",
+            "PathToDirForBackupsFilerWhiteList": "",
+            "PathToDirForBackupsFilerZip": "",
+            "PathToDirForBackupsFilerDsp": ""
+        },
+
+        "SettingTmpDirectories":{
+            "SettingDirectoriesForExternalProcessing":{
+                "PathToDirForExternalProcessingFromMedo": "",
+                "PathToDirForExternalProcessingFromServerSed": "",
+                "PathToDirForExternalProcessingFromArmDsp": ""
+            },
+
+            "PathToDirCreateInfoFiles": "",
+            
+            "PathToDirCreateAcknowledgment": "",
+
+            "PathToTmpDirUnpackZipFiles": "",
+            
+            "PathToTmpDirHandlerPkgFromMedo": "",
+            "PathToTmpDirHandlerPkgFromServerSed": "",
+            "PathToTmpDirHandlerPkgFromArmDsp": "",
+            
+            "PathToTmpDirStoragePkgForServerSed": "",
+            "PathToTmpDirStorageInfoFilesForServerSed": "",
+            "PathToTmpDirStorageInfoFilesFromServerSed": ""
+            
+        }
+    }
+}

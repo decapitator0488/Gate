@@ -5,19 +5,21 @@ import inspect
 class Logger():
     head_logger = logging.getLogger()
     
-    def __init__(self, log_file='application.log'):
+    def __init__(self, log_file='general.log'):
         """Инициализация класса логирования"""
         # Создание файла для лога
+        dir_log = os.path.join('/var', 'log', 'GateApp')
+        path_to_log_file = os.path.join(dir_log, log_file)
+        
         try:
-            os.makedirs(os.path.dirname(log_file), exist_ok=True)
-            open(log_file, 'a+')
+            os.makedirs(dir_log, exist_ok=True)
+            open(path_to_log_file, 'a+')
         except Exception as e:
-            print(f"Create log File ERROR: {e}")
+            print(f"Ошибка создания файла журналирования: {e}".format(e))
             exit()
-            
-            
+                    
         logging.basicConfig(
-            filename=log_file,
+            filename=path_to_log_file,
             level=logging.DEBUG,
             format='%(asctime)s - [%(levelname)s] - %(message)s'
         )

@@ -6,7 +6,6 @@
 
         "SettingForSecondOperatingMod":{
             "SendingMode": 2,
-            "HeartBeat": false,
 
             "SettingForFirstSendingMode":{
                 "CreateNullFiles": true
@@ -16,6 +15,7 @@
         "FilterSettings": {
             "UseHashFiler": true,
             "UseContentFiler": true,
+            "UseZipFiler": true, 
             "UseWhiteListFiler": true
         },
 
@@ -25,19 +25,19 @@
             "MessageReceiptDelay": 180,
 
             "HashSettings":{
-                "HashType": "crc32",
                 "CountingFrequencyHash": 5,
                 "MaxHashCounter": 20,
                 "BackupHashFilterMsg": true,
-                "AcceptHashFilerMsg": false
+                "AcceptHashFilerMsg": false,
+                "UseIntegrityControl": false
             },
 
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
 
-            "UseInfoMsg": false,
+            "SendInfoFiles": false,
 
-            "UseEmailNotification": false,
+            "SendEmailNotification": false,
             "EmailSettings":{
                 "EmailRecipientNotifications": "",
                 "IpAddressSMTPServer": "",
@@ -48,7 +48,7 @@
                 "EmailGate": ""
             },
 
-            "BoolUseAutoResponse": false,
+            "SendAutoResponse": false,
             "AutoResponseSettings":{
                 "UIDOrganization": "",
                 "NameOrganization": ""

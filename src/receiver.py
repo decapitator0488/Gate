@@ -13,9 +13,11 @@ import glob
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from utils.searcher import get_pkgs_list
-from utils.fs import mv
-from utils.constants import *
+from utils.fs import FileSystem
+from var import *
 
+
+fs = FileSystem()
 
 class Receiver():
     """Класс для получения входящих сообщений из директорий обмена
@@ -104,7 +106,7 @@ class Receiver():
         # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             for path_to_pkg in valid_pkgs_list:
-                executor.submit(mv, path_to_pkg, self.path_to_tmp_dir)
+                executor.submit(fs.mv, path_to_pkg, self.path_to_tmp_dir)
 
 
 def start():  
