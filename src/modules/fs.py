@@ -3,7 +3,7 @@ from shutil import copy2, rmtree
 
 from modules.logger import Logger
 from utils.hasher import get_file_hash
-from var import *
+from utils.var import *
 
 
 logger = Logger()

@@ -22,7 +22,7 @@
         "GeneralSettings":{
             "DirectoryPollingFrequency": 30,
 
-            "MessageReceiptDelay": 180,
+            "PkgReceiptDelay": 30,
 
             "HashSettings":{
                 "CountingFrequencyHash": 5,

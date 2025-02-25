@@ -1,23 +1,16 @@
-"""
-<receiver.py>
-Данный модуль служит для поиска пакетов в директориях обмена и перемещения их
-в директорию служащую для проведения проверок этих пакетов.
-
-Для каждого направления приема создается свой отдельный поток и внутри этого протока
-для каждого пакета создается отдельный процесс для копирования его во временную директорию
-"""
-
 import os
 import time
 import glob
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from utils.searcher import get_pkgs_list
-from utils.fs import FileSystem
-from var import *
+from modules.logger import Logger
+from modules.fs import FileSystem
+from utils.var import *
 
 
 fs = FileSystem()
+logger = Logger(log_file='receiver.log')
 
 class Receiver():
     """Класс для получения входящих сообщений из директорий обмена
@@ -63,8 +56,7 @@ class Receiver():
             # Проверяем что пакет старше временной метки
             # Временная метка задается в файле конфигурации
             time_dif = time.time() - os.path.getmtime(path_to_pkg)
-            time_stamp = 30
-            if time_dif < time_stamp:
+            if time_dif < TIME_STAMP:
                 return False
             
             # Проверяем что пакет содержит служебный файл .ini или .ltr
@@ -80,12 +72,18 @@ class Receiver():
         max_chunk = 300
         
         paths_to_pkgs_list = get_pkgs_list(self.search_dir)
+        if not paths_to_pkgs_list:
+            logger.print_info_log('Список найденных сообщений в директории {} пустой'.format(self.search_dir))
+            return valid_pkgs_list
+            
+        logger.print_info_log('Список найденных сообщений в директории {} [{}]'.format(self.search_dir, paths_to_pkgs_list))
         
         for path_to_pkg in paths_to_pkgs_list:
             if check_valid_pkg(path_to_pkg) is True and counter <= max_chunk:
                 counter += 1
                 valid_pkgs_list.append(path_to_pkg)
-        
+                
+        logger.print_info_log('Список валидных сообщений в директории {} [{}]'.format(self.search_dir, paths_to_pkgs_list))
         return valid_pkgs_list
                 
 
@@ -106,6 +104,7 @@ class Receiver():
         # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             for path_to_pkg in valid_pkgs_list:
+                logger.print_info_log('Сообщение {} получено'.format(os.path.basename(path_to_pkg)))
                 executor.submit(fs.mv, path_to_pkg, self.path_to_tmp_dir)
 
 

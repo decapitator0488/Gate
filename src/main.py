@@ -1,15 +1,18 @@
 from modules.logger import Logger
 from modules.env import check_and_create_dirs_for_execution
+import receiver
 
 
 logger = Logger()
 
 def main():
-    pass
+    """Функция входа в программу
+    """
+    receiver.start()
 
 
 if __name__ == '__main__':
     logger.print_debug_log('[Проверка окружения...]')
     check_and_create_dirs_for_execution()
-    logger.print_debug_log('[Проверка окружения...]')
+    logger.print_debug_log('[Проверка окружения выполнено...]')
     main()

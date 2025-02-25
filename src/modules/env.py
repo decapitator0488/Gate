@@ -1,7 +1,7 @@
 import os
 
 from modules.logger import Logger
-from var import config, SEND_INFO_FILES, SEND_AUTO_RESPONSE
+from utils.var import config, SEND_INFO_FILES, SEND_AUTO_RESPONSE
 
 
 logger = Logger()

@@ -2,28 +2,30 @@ import os
 import logging
 import inspect
 
-class Logger():
-    head_logger = logging.getLogger()
-    
+class Logger(): 
     def __init__(self, log_file='general.log'):
         """Инициализация класса логирования"""
         # Создание файла для лога
-        dir_log = os.path.join('/var', 'log', 'GateApp')
-        path_to_log_file = os.path.join(dir_log, log_file)
+        self.dir_log = os.path.join('/var', 'log', 'GateApp')
+        self.path_to_log_file = os.path.join(self.dir_log, log_file)
         
         try:
-            os.makedirs(dir_log, exist_ok=True)
-            open(path_to_log_file, 'a+')
+            os.makedirs(self.dir_log, exist_ok=True)
+            open(self.path_to_log_file, 'a+')
         except Exception as e:
-            print(f"Ошибка создания файла журналирования: {e}".format(e))
+            print("Ошибка создания файла журналирования: {}".format(e))
             exit()
                     
-        logging.basicConfig(
-            filename=path_to_log_file,
-            level=logging.DEBUG,
-            format='%(asctime)s - [%(levelname)s] - %(message)s'
-        )
-        self.head_logger = logging.getLogger()
+        # Создание уникального логгера для данного экземпляра
+        self.head_logger = logging.getLogger(log_file)
+
+        # Проверяем, есть ли уже обработчики
+        if not self.head_logger.handlers:
+            handler = logging.FileHandler(self.path_to_log_file)
+            formatter = logging.Formatter('%(asctime)s - [%(levelname)s] - %(message)s')
+            handler.setFormatter(formatter)
+            self.head_logger.setLevel(logging.DEBUG)
+            self.head_logger.addHandler(handler)
     
     def print_debug_log(self, message):
         """Записывает отладочное сообщение в лог с указанием функции и номера строки, из которой был вызван метод."""

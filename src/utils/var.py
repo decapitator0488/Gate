@@ -44,3 +44,4 @@ STORAGE_INFO_FILES_OUT = config['DirectoriesSettings']['SettingTmpDirectories'][
 SEND_INFO_FILES = config['FunctionalSettings']['GeneralSettings']['SendInfoFiles']
 SEND_AUTO_RESPONSE = config['FunctionalSettings']['GeneralSettings']['SendAutoResponse']
 USE_INTEGRITY_CONTROL = config['FunctionalSettings']['GeneralSettings']['HashSettings']['UseIntegrityControl']
+TIME_STAMP = config['FunctionalSettings']['GeneralSettings']['PkgReceiptDelay']
