@@ -11,7 +11,8 @@ class Logger():
         
         try:
             os.makedirs(self.dir_log, exist_ok=True)
-            open(self.path_to_log_file, 'a+')
+            with open(self.path_to_log_file, 'a+'):
+                ...
         except Exception as e:
             print("Ошибка создания файла журналирования: {}".format(e))
             exit()
