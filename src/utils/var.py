@@ -45,3 +45,9 @@ SEND_INFO_FILES = config['FunctionalSettings']['GeneralSettings']['SendInfoFiles
 SEND_AUTO_RESPONSE = config['FunctionalSettings']['GeneralSettings']['SendAutoResponse']
 USE_INTEGRITY_CONTROL = config['FunctionalSettings']['GeneralSettings']['HashSettings']['UseIntegrityControl']
 TIME_STAMP = config['FunctionalSettings']['GeneralSettings']['PkgReceiptDelay']
+
+USE_CONTENT_FILTER = config['FunctionalSettings']['FilterSettings']['UseContentFiler']
+USE_NESTING_ZIP_FILTER = config['FunctionalSettings']['FilterSettings']['UseNestingZipFiler']
+USE_WHITE_LIST_FILTER = config['FunctionalSettings']['FilterSettings']['UseWhiteListFiler']
+
+WHITE_LIST_EXTENSION = config['FunctionalSettings']['WhiteListExtension']

@@ -3,7 +3,7 @@ import configparser
 
 
 class ContentChecker:
-    def __init__(self, path_to_pkg):
+    def __init__(self, path_to_pkg: str):
         self.path_to_pkg = path_to_pkg
     
     def find_srv_file(self, path_to_pkg: str):

@@ -27,7 +27,7 @@ class Configuration():
     @staticmethod
     def get_config(path_to_config_file: str) -> dict:
         try:
-            with open(path_to_config_file) as config_file:
+            with open(path_to_config_file, encoding='utf-8') as config_file:
                 config = json.load(config_file)
         except Exception as e:
             logger.print_error_log('Ошибка при чтении файла конфигурации. Путь {}. Ошибка {}'.format(path_to_config_file, e))
