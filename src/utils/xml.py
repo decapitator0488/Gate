@@ -1,49 +1,58 @@
 from sys import exit
 import xml.etree.ElementTree as ET
-
 from modules.logger import Logger
-
 
 logger = Logger()
 
-def get_tag_value(path:str, tag: str):
-    """Функция получения значения Тега xml файла
-    
-    Args:
-        tag (str): Имя тэга, значение которого хотим получить
-    """
+def parse_xml(path: str):
+    """Функция для чтения XML файла и обработки ошибок"""
     try:
-        tree = ET.parse(path)
+        return ET.parse(path)
     except Exception as e:
         logger.print_error_log("Ошибка чтения xml файла {}. {}".format(path, e))
-        return False
+        return None
+
+def get_tag_value(path:str, tag: str):
+    """Функция получения значения тега XML файла
+    
+    Args:
+        path (str): Путь к XML файлу
+        tag (str): Имя тега, значение которого хотим получить
+    
+    Returns:
+        str or None: Значение тега в нижнем регистре или None, если не найдено
+    """
+    tree = parse_xml(path)
+    if tree is None:
+        return None
         
     root = tree.getroot() 
     
     for elem in root.iter():
-        if tag in elem.tag:
-            return elem.text.lower()
+        if elem.tag == tag:  # Проверка на совпадение тега
+            return elem.text.lower() if elem.text else None
 
+    return None
 
-def get_tag_attrib_value(path:str,
-                         tag: str,
-                         attrib: str):
-    """Функция получения значения атрибута в Теге xml Файла
+def get_tag_attrib_value(path: str, tag: str, attrib: str):
+    """Функция получения значения атрибута в теге XML файла
     
     Args:
-        tag (str): Имя тэга, значение которого хотим получить
-        attrib (str): Имя атрибута в Тэге значение которого мы хотим получить
+        path (str): Путь к XML файлу
+        tag (str): Имя тега, значение которого хотим получить
+        attrib (str): Имя атрибута, значение которого хотим получить
+    
+    Returns:
+        str or None: Значение атрибута или None, если не найдено
     """
-    try:
-        tree = ET.parse(path)
-    except Exception as e:
-        logger.print_error_log("Ошибка чтения xml файла {}. {}".format(path, e))
-        return False
-    
+    tree = parse_xml(path)
+    if tree is None:
+        return None
+
     root = tree.getroot()
-    
+
     for elem in root.iter():
-        if tag in elem.tag:
-            for item_name, value in elem.attrib.items():
-                if attrib in item_name:
-                    return value
+        if elem.tag == tag:  # Проверка на совпадение тега
+            return elem.attrib.get(attrib)  # Используем get для получения значения атрибута
+
+    return None

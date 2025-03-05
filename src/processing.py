@@ -23,11 +23,6 @@ class Processing:
         self.backup_dir = backup_dir
         self.run_processing() 
     
-    def check_zip(self, path_to_pkg: str):
-        zc = ZipChecker()
-        result = zc.check(path_to_pkg)
-        return result
-    
     def execute_handlers(self, path_to_pkg: str) -> None:
         """Метод для запуска проверок полученного пакета
 
@@ -76,11 +71,11 @@ class Processing:
             if result_zip is True:
                 logger.print_info_log('Проверка архивов в сообщении {} выполнена'.format(os.path.basename(path_to_pkg)))
                 update_value('Zip', True, path_to_pkg)
+            elif result_zip is None:
+                logger.print_info_log('В сообщении {} нет архива'.format(os.path.basename(path_to_pkg)))
             else:
                 logger.print_error_log('Проверка архивов в сообщении {} не выполнена'.format(os.path.basename(path_to_pkg)))
                 update_value('Zip', False, path_to_pkg)
-                fs.mv(path_to_pkg, BLOCKED_ZIP)
-                return
         
         # Проверяем на белый список расширений
         if USE_WHITE_LIST_FILTER is True and get_value('WhiteList', pkg_name) is None:
@@ -96,11 +91,11 @@ class Processing:
                 fs.mv(path_to_pkg, BLOCKED_WHITE_LIST)
                 return
         
+        logger.print_info_log('Проверка сообщения {} выполнена'.format(os.path.basename(path_to_pkg)))
+        
+        # Запускаем парсинг
         
         
-        
-        
-        logger.print_info_log('Все проверки для сообщения {} выполнены'.format(os.path.basename(path_to_pkg)))
     
     def run_processing(self):
         paths_to_pkgs_list = get_pkgs_list(self.path_tpm_dir)
