@@ -23,4 +23,3 @@ def get_pkgs_list(path: str) -> list:
     paths_to_pkgs_list.sort()
     
     return paths_to_pkgs_list
-    

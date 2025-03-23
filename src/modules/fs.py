@@ -94,11 +94,11 @@ class FileSystem:
                 return True
             elif SED_INFO_FILES_IN in dst:
                 logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не найдена".format(dst))
-                cp_pkg(src, STORAGE_INFO_FILES_IN)
+                sub_cp(src, STORAGE_INFO_FILES_IN)
                 return True
             elif SED_INFO_FILES_OUT in dst:
                 logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не найдена".format(dst))
-                cp_pkg(src, STORAGE_INFO_FILES_OUT)
+                sub_cp(src, STORAGE_INFO_FILES_OUT)
                 return True
             else:
                 logger.print_error_log("Директория куда будет скопирован файл не найдена: {}".format(dst))
@@ -110,11 +110,11 @@ class FileSystem:
                 return True
             elif SED_INFO_FILES_IN in dst and os.path.ismount(dst) is False:
                 logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не смонтирована".format(dst))
-                cp_pkg(src, STORAGE_INFO_FILES_IN)
+                sub_cp(src, STORAGE_INFO_FILES_IN)
                 return True
             elif SED_INFO_FILES_OUT in dst and os.path.ismount(dst):
                 logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не смонтирована".format(dst))  
-                cp_pkg(src, STORAGE_INFO_FILES_OUT)
+                sub_cp(src, STORAGE_INFO_FILES_OUT)
                 return True
         
         if os.path.isfile(src):

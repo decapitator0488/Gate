@@ -69,11 +69,10 @@ class Receiver():
         valid_pkgs_list = []
         
         counter = 0
-        max_chunk = 300
+        max_chunk = 150
         
         paths_to_pkgs_list = get_pkgs_list(self.search_dir)
         if not paths_to_pkgs_list:
-            logger.print_info_log('Список найденных сообщений в директории {} пустой'.format(self.search_dir))
             return valid_pkgs_list
             
         logger.print_info_log('Список найденных сообщений в директории {} [{}]'.format(self.search_dir, paths_to_pkgs_list))
@@ -92,7 +91,7 @@ class Receiver():
         """
         # Получаем кол-во ядер процессора для регулировки кол-ва создаваемых потоков
         cpu_count = os.cpu_count() or 1  # Получаем количество доступных CPU
-        max_workers = cpu_count * 8  # Увеличиваем количество потоков для I/O-bound задач
+        max_workers = cpu_count * 3  # Увеличиваем количество потоков для I/O-bound задач
         
         # Получаем порцию валидных пакетов
         valid_pkgs_list = self.__get_valid_pkgs_list()

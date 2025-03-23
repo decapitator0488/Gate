@@ -30,6 +30,7 @@
             "PathToDirForBackupsFilerContent": "/usr/lib/GateApp/blocked/Content",
             "PathToDirForBackupsFilerWhiteList": "/usr/lib/GateApp/blocked/WhiteList",
             "PathToDirForBackupsFilerZip": "/usr/lib/GateApp/blocked/Zip",
+            "PathToDirForBackupsFilerXML": "/usr/lib/GateApp/blocked/Xml",
             "PathToDirForBackupsFilerDsp": "/usr/lib/GateApp/blocked/Dsp"
         },
 

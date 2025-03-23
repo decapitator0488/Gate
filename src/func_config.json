@@ -34,7 +34,7 @@
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
 
-            "SendInfoFiles": false,
+            "SendInfoFiles": true,
 
             "SendEmailNotification": false,
             "EmailSettings":{

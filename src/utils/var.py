@@ -51,3 +51,10 @@ USE_NESTING_ZIP_FILTER = config['FunctionalSettings']['FilterSettings']['UseNest
 USE_WHITE_LIST_FILTER = config['FunctionalSettings']['FilterSettings']['UseWhiteListFiler']
 
 WHITE_LIST_EXTENSION = config['FunctionalSettings']['WhiteListExtension']
+DSP_MARKS = config['FunctionalSettings']['Marks']
+
+# Типы пакетов МЭДО
+CONTAINER = "Транспортный контейнер"
+ACKNOWLEDGMENT = "Квитанция"
+NOTIFICATIONS = "Уведомление"
+DOCUMENT = "Документ"
