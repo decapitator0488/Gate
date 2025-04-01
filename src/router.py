@@ -53,7 +53,6 @@ def router(path_to_pkg: str):
             fs.rm(path_to_folder)
             
     def send_cp():
-
         if check_points.get_value('SendReady') is None:
             check_points.set_value('SendReady', True)
                 
@@ -67,19 +66,68 @@ def router(path_to_pkg: str):
             check_points.set_value('SendTime', formatted_time)
         
         check_points.save_info_file()
+    
+    def backup_cp():
+        if check_points.get_value('SendReady') is None:
+            check_points.set_value('SendReady', True)
+                
+        if check_points.get_value('Send') is None:
+            check_points.set_value('Send', False)
+            
+        # Записываем время отправки пакета
+        if check_points.get_value('SendTime') is None:
+            check_points.set_value('SendTime', False)
+        
+        check_points.save_info_file()
 
                 
     if USE_CONTENT_FILTER is True and check_points.get_value('Content') is False:
+        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Content Error')
         fs.mv(path_to_pkg, BLOCKED_CONTENT)
-        send_cp()
-    
+        backup_cp()
+        if flag_sender == 'Medo':
+            dsp_tag = check_points.get_value('Dsp')
+            if dsp_tag is True:
+                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+            else:
+                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+        elif flag_sender == 'Sed':
+            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
+        elif flag_sender == 'Dsp':
+            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+        return
+                    
     if check_points.get_value('Zip') is False:
+        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Zip Error')
         fs.mv(path_to_pkg, BLOCKED_ZIP)
-        send_cp()
+        backup_cp()
+        if flag_sender == 'Medo':
+            dsp_tag = check_points.get_value('Dsp')
+            if dsp_tag is True:
+                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+            else:
+                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+        elif flag_sender == 'Sed':
+            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
+        elif flag_sender == 'Dsp':
+            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+        return
     
     if USE_WHITE_LIST_FILTER is True and check_points.get_value('WhiteList') is False:
+        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - WhiteList Error')
         fs.mv(path_to_pkg, BLOCKED_WHITE_LIST)
-        send_cp()
+        backup_cp()
+        if flag_sender == 'Medo':
+            dsp_tag = check_points.get_value('Dsp')
+            if dsp_tag is True:
+                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+            else:
+                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+        elif flag_sender == 'Sed':
+            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
+        elif flag_sender == 'Dsp':
+            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+        return
     
     if check_points.get_value('Type') == DOCUMENT or check_points.get_value('Type') == CONTAINER:
         dsp_tag = check_points.get_value('Dsp')

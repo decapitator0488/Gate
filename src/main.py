@@ -13,9 +13,6 @@ def main():
     processing.start()
     router.start()
 
-    
-
-
 if __name__ == '__main__':
     logger.print_debug_log('[Проверка окружения...]')
     check_and_create_dirs_for_execution()

@@ -58,7 +58,6 @@ class Processing:
             else:
                 logger.print_error_log('Проверка заявленных файлов в сообщении {} не выполнена'.format(os.path.basename(path_to_pkg)))
                 check_points.set_value('Content', False)
-                return
         
         # Распаковываем архив в сообщении если он есть
         if check_points.get_value('Zip') is None:
@@ -85,7 +84,6 @@ class Processing:
             else:
                 logger.print_info_log('Проверка белого списка расширений в сообщении {} не выполнена'.format(os.path.basename(path_to_pkg)))
                 check_points.set_value('WhiteList', False)
-                return
         
         check_points.save_info_file()
         logger.print_info_log('Проверка сообщения {} выполнена'.format(os.path.basename(path_to_pkg)))
@@ -108,8 +106,10 @@ class Processing:
         # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             for path_to_pkg in paths_to_pkgs_list:
-                executor.submit(self.execute_handlers, path_to_pkg)
-
+                try:
+                    executor.submit(self.execute_handlers, path_to_pkg)
+                except Exception as e:
+                    print(f'Ошибка обработки пакета {os.path.basename(path_to_pkg)}, : {e}')
 
 def start():
     start_params = {
