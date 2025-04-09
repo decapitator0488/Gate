@@ -41,10 +41,11 @@ class Receiver():
             Returns:
                 bool: True или False
             """
+            pkg_name = os.path.basename(path_to_pkg)
             # Проверяем есть ли пакет в бэкапе, еси да то удаляем его
-            if (os.path.exists(os.path.join(BACKUP_IN, os.path.basename(path_to_pkg))) is True or
-                os.path.exists(os.path.join(BACKUP_OUT, os.path.basename(path_to_pkg))) is True):
-                fs.rm(paths_to_pkgs_list)
+            if os.path.exists(os.path.join(BACKUP_IN, pkg_name)) or os.path.exists(os.path.join(BACKUP_OUT, pkg_name)):
+                fs.rm(path_to_pkg)
+                return False
             
             # Проверяем что пакет не является файлом
             if os.path.isfile(path_to_pkg):

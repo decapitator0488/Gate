@@ -11,196 +11,111 @@ from modules.fs import FileSystem
 from utils.var import *
 
 
-fs = FileSystem()
 logger = Logger(log_file='Router.log')
 
-def __get_direction(path: str) -> str:
-    """Функция получения направления сообщения\n
-    Args:
-        path (str): Каталог в котом найдено сообщение
-
-    Returns:
-        str: Флаг направления(Medo, Dsp, Sed)
-    """
-    medo_flag = path.find(TMP_MEDO)
-    sed_flag = path.find(TMP_SED)
-    dsp_flag = path.find(TMP_DSP)
-
-    if medo_flag != -1:
-        flag_sender = "Medo"
-    elif sed_flag != -1:
-        flag_sender = "Sed"
-    elif dsp_flag != -1:
-        flag_sender = "Dsp"
-    else:
-        flag_sender = None
-
-    return flag_sender
-
-def router(path_to_pkg: str):
-    pkg_name = os.path.basename(path_to_pkg)
-    info_pkg_dir = '/usr/lib/GateApp/tmp/InfoFiles'
-    extension = '.json'
-    path_to_info_file = os.path.join(info_pkg_dir, pkg_name + extension)
-    
+def router(path_to_pkg: str, path_to_exchange_dir: str | list):
     check_points = CheckPoints(path_to_pkg)
+    fs = FileSystem()
     
-    flag_sender = __get_direction(os.path.dirname(path_to_pkg))
+    pkg_name = os.path.basename(path_to_pkg)
+    pkg_dir = os.path.basename(path_to_pkg)
+    path_to_info_file = os.path.join(CREATE_INFO_FILES, pkg_name + '.json')
     
-    for folder in os.listdir(path_to_pkg):
-        path_to_folder = os.path.join(path_to_pkg, folder)
-        if os.path.isdir(path_to_folder):
-            fs.rm(path_to_folder)
-            
-    def send_cp():
-        if check_points.get_value('SendReady') is None:
-            check_points.set_value('SendReady', True)
-                
-        if check_points.get_value('Send') is None:
-            check_points.set_value('Send', True)
-            
-        # Записываем время отправки пакета
-        if check_points.get_value('SendTime') is None:
-            current_time = datetime.now()
-            formatted_time = current_time.strftime("%H:%M:%S")
-            check_points.set_value('SendTime', formatted_time)
+    pkg_type = check_points.get_value('Type')
+    dsp_status = check_points.get_value('Dsp')
+    
+    def send_info_msg():
+        """Функция для отправки Информационных сообщений в конечные директории
+        """
+        # Делаем резервную копию информационных файлов для админки
+        fs.cp(path_to_info_file, BACKUP_INFO_FILES)
         
-        check_points.save_info_file()
-    
-    def backup_cp():
-        if check_points.get_value('SendReady') is None:
-            check_points.set_value('SendReady', True)
-                
-        if check_points.get_value('Send') is None:
-            check_points.set_value('Send', False)
-            
-        # Записываем время отправки пакета
-        if check_points.get_value('SendTime') is None:
-            check_points.set_value('SendTime', False)
+        # Рассылаем информационные файлы
+        if pkg_dir == TMP_MEDO:
+            if dsp_status is False:
+                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+            elif dsp_status is True:
+                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+            else:
+                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
         
-        check_points.save_info_file()
+        if pkg_dir == TMP_SED:
+            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
+        
+        if pkg_dir == TMP_DSP:
+            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+    
+    def check_error_read_xml():
+        for key, value in check_points.get_value('Data').items():
+            if value is None or value is False:
+                return False
+        return True
+    
+    # Проверяем пакет на ошибки во время чтения xml файла
+    result_read_xml = check_error_read_xml()
+    if result_read_xml is False:
+        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - XML Error')
+        
+        fs.mv(path_to_pkg, BLOCKED_XML)
 
-                
+        check_points.set_value('Send', False)
+        check_points.set_value('SendTime', False)
+        send_info_msg()
+        return
+    
+    # Проверяем, что пакет не прошел проверку на Консистентность
     if USE_CONTENT_FILTER is True and check_points.get_value('Content') is False:
         logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Content Error')
+        
         fs.mv(path_to_pkg, BLOCKED_CONTENT)
-        backup_cp()
-        if flag_sender == 'Medo':
-            dsp_tag = check_points.get_value('Dsp')
-            if dsp_tag is True:
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-            else:
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-        elif flag_sender == 'Sed':
-            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-        elif flag_sender == 'Dsp':
-            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+        
+        check_points.set_value('Send', False)
+        check_points.set_value('SendTime', False)
+        send_info_msg()
         return
-                    
+
+    # Проверяем, что пакет не прошел проверку содержащихся архивов
     if check_points.get_value('Zip') is False:
         logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Zip Error')
+        
         fs.mv(path_to_pkg, BLOCKED_ZIP)
-        backup_cp()
-        if flag_sender == 'Medo':
-            dsp_tag = check_points.get_value('Dsp')
-            if dsp_tag is True:
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-            else:
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-        elif flag_sender == 'Sed':
-            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-        elif flag_sender == 'Dsp':
-            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+
+        check_points.set_value('Send', False)
+        check_points.set_value('SendTime', False)
+        send_info_msg()
         return
     
+    # Проверяем, что пакет не прошел проверку белого списка расширений файлов в пакете
     if USE_WHITE_LIST_FILTER is True and check_points.get_value('WhiteList') is False:
         logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - WhiteList Error')
+        
         fs.mv(path_to_pkg, BLOCKED_WHITE_LIST)
-        backup_cp()
-        if flag_sender == 'Medo':
-            dsp_tag = check_points.get_value('Dsp')
-            if dsp_tag is True:
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-            else:
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-        elif flag_sender == 'Sed':
-            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-        elif flag_sender == 'Dsp':
-            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+
+        check_points.set_value('Send', False)
+        check_points.set_value('SendTime', False)
+        send_info_msg()
         return
     
-    if check_points.get_value('Type') == DOCUMENT or check_points.get_value('Type') == CONTAINER:
-        dsp_tag = check_points.get_value('Dsp')
-        if dsp_tag != None:
-            if str(dsp_tag).lower() in DSP_MARKS:
-                if flag_sender == 'Medo':
-                    fs.mv(path_to_pkg, DSP_IN)
-                    send_cp()
-                    fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-                elif flag_sender == 'Sed':
-                    fs.mv(path_to_pkg, BLOCKED_DSP)
-                    send_cp()
-                    fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-                elif flag_sender == 'Dsp':
-                    uid_pkg = check_points.get_value('UidPkg')
-                    uid_doc_in_pkg = check_points.get_value('UidDocInPkg')
-                    if uid_pkg != None:
-                        insert(uid_pkg)
-                    if uid_pkg != None:
-                        insert(uid_doc_in_pkg)
-                    fs.mv(path_to_pkg, MEDO_OUT)
-                    send_cp()
-                    fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
-            else:
-                if flag_sender == 'Medo':
-                    fs.mv(path_to_pkg, SED_IN)
-                    send_cp()
-                    fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-                elif flag_sender == 'Sed':
-                    fs.mv(path_to_pkg, MEDO_OUT)
-                    send_cp()
-                    fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-                elif flag_sender == 'Dsp':
-                    fs.mv(path_to_pkg, MEDO_OUT)
-                    send_cp()
-                    fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
-        else:
-            if flag_sender == 'Medo':
-                fs.mv(path_to_pkg, SED_IN)
-                send_cp()
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-            elif flag_sender == 'Sed':
-                fs.mv(path_to_pkg, MEDO_OUT)
-                send_cp()
-                fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-            elif flag_sender == 'Dsp':
-                fs.mv(path_to_pkg, MEDO_OUT)
-                send_cp()
-                fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
+    
+    
+    if pkg_dir == TMP_MEDO:
+        
+        if pkg_type == DOCUMENT or pkg_type == CONTAINER:
+            if dsp_status is False:
+                fs.mv(path_to_pkg, )
+            
+        if pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
+            pass
+    
+    if pkg_dir == TMP_SED:
+        pass
 
-    if check_points.get_value('Type') == ACKNOWLEDGMENT or check_points.get_value('Type') == NOTIFICATIONS:
-        if flag_sender == 'Medo':
-            owner_dsp_uid = select()
-            owner_uid = check_points.get_value('OwnerPkg')
-            if owner_uid in owner_dsp_uid:
-                fs.mv(path_to_pkg, DSP_IN)
-                send_cp()
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-            else:
-                fs.mv(path_to_pkg, SED_IN)
-                send_cp()
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-        elif flag_sender == 'Sed':
-            fs.mv(path_to_pkg, MEDO_OUT)
-            send_cp()
-            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-        elif flag_sender == 'Dsp':
-            fs.mv(path_to_pkg, MEDO_OUT)
-            send_cp()
-            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
-         
-
-def run_routing(search_dir: str):
+    if pkg_dir == TMP_DSP:
+        pass
+        
+    
+def run_routing(search_dir: str, path_to_exchange_dir: str | list):
     paths_to_pkgs_list = get_pkgs_list(search_dir)
     if len(paths_to_pkgs_list) == 0:
         return

@@ -103,19 +103,6 @@ class FileSystem:
             else:
                 logger.print_error_log("Директория куда будет скопирован файл не найдена: {}".format(dst))
                 return False
-        else:
-            if SED_IN in dst and os.path.ismount(dst) is False:
-                logger.print_error_log("Сетевая директория для получения сообщений на сервере СЭД {} не смонтирована".format(dst))
-                cp_pkg(src, STORAGE_PKG)
-                return True
-            elif SED_INFO_FILES_IN in dst and os.path.ismount(dst) is False:
-                logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не смонтирована".format(dst))
-                sub_cp(src, STORAGE_INFO_FILES_IN)
-                return True
-            elif SED_INFO_FILES_OUT in dst and os.path.ismount(dst):
-                logger.print_error_log("Сетевая директория для получения информационных сообщений на сервере СЭД {} не смонтирована".format(dst))  
-                sub_cp(src, STORAGE_INFO_FILES_OUT)
-                return True
         
         if os.path.isfile(src):
             sub_cp(src, dst)

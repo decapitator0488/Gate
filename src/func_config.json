@@ -19,17 +19,8 @@
         },
 
         "GeneralSettings":{
-            "DirectoryPollingFrequency": 30,
-
             "PkgReceiptDelay": 30,
-
-            "HashSettings":{
-                "CountingFrequencyHash": 5,
-                "MaxHashCounter": 20,
-                "BackupHashFilterMsg": true,
-                "AcceptHashFilerMsg": false,
-                "UseIntegrityControl": false
-            },
+            "UseIntegrityControl": false,
 
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
@@ -41,7 +32,7 @@
                 "EmailRecipientNotifications": "",
                 "IpAddressSMTPServer": "",
                 "Port": "",
-                "lUseTLS": false,
+                "UseTLS": false,
                 "UseSSL": false,
                 "PathToCredentialsFile": "",
                 "EmailGate": ""

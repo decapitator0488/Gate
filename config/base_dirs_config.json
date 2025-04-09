@@ -22,6 +22,7 @@
         "SettingDirectoriesForBackups":{           
             "PathToDirForAllBackupsInPkg": "/usr/lib/GateApp/backup/in",
             "PathToDirForAllBackupsOutPkg": "/usr/lib/GateApp/backup/out",
+            "PathToDirForAllBackupsInfoFiles": "/usr/lib/GateApp/backup/InfoFiles",
 
             "PathToDirForBackupsFilerBlackList": "/usr/lib/GateApp/blocked/CheckAccess",
             "PathToDirForBackupsFilerDump": "/usr/lib/GateApp/blocked/Dump",
