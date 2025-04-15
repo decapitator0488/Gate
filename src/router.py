@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 from utils.searcher import get_pkgs_list
 from utils.checkpoints import CheckPoints
 from utils.dsp_uid import insert, select
+
 from modules.logger import Logger
 from modules.fs import FileSystem
 
@@ -13,6 +14,68 @@ from utils.var import *
 
 logger = Logger(log_file='Router.log')
 
+class Router():
+    def __init__(self, path_to_pkg: str):
+        self.path_to_pkg = path_to_pkg
+        self.pkg_name = os.path.basename(path_to_pkg)
+        self.pkg_dir = os.path.dirname(path_to_pkg)
+        
+        self.path_to_info_file = os.path.join(CREATE_INFO_FILES, self.pkg_name + '.json')
+    
+    def send_pkg(self):
+        fs = FileSystem()
+        check_points = CheckPoints(self.path_to_pkg)
+        
+        pkg_type = check_points.get_value('Type')
+        dsp_status = check_points.get_value('Dsp')
+        
+        if self.pkg_dir == TMP_MEDO:
+            if pkg_type == DOCUMENT or self.pkg_type == CONTAINER:
+                if dsp_status is False:
+                    fs.mv(self.path_to_pkg, SED_IN)
+                    if SEND_INFO_FILES is True:
+                        fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
+                
+                if dsp_status is True:
+                    if OPERATING_MODE == 1:
+                        fs.mv(self.path_to_pkg, SED_IN)
+                        if SEND_INFO_FILES is True:
+                            fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
+                    
+                    if OPERATING_MODE == 2:
+                        fs.mv(self.path_to_pkg, DSP_IN)
+                        if SEND_INFO_FILES is True:
+                            fs.mv(self.path_to_info_file, DSP_INFO_FILES_IN)
+                        
+                        if SENDING_MODE == 1:
+                            #ToDo Сделать очистку пакта перед отправкой
+                            if SEND_INFO_FILES is True:
+                                fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
+                        if SENDING_MODE == 2:
+                            pass
+                                
+            if pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
+                owner_uid = check_points.get_value('OwnerPkg')
+                dsp_uid = select()
+                
+                if owner_uid not in dsp_uid:
+                    fs.mv(self.path_to_pkg, SED_IN)
+                    if SEND_INFO_FILES is True:
+                        fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
+                
+                if owner_uid in dsp_uid:
+                    fs.mv(self.path_to_pkg, DSP_IN)
+                    if SEND_INFO_FILES is True:
+                        fs.mv(self.path_to_info_file, DSP_INFO_FILES_IN)
+                    
+                    
+            
+    if pkg_dir == TMP_SED:
+        pass
+
+    if pkg_dir == TMP_DSP:
+        pass
+        
 def router(path_to_pkg: str, path_to_exchange_dir: str | list):
     check_points = CheckPoints(path_to_pkg)
     fs = FileSystem()
@@ -20,6 +83,10 @@ def router(path_to_pkg: str, path_to_exchange_dir: str | list):
     pkg_name = os.path.basename(path_to_pkg)
     pkg_dir = os.path.basename(path_to_pkg)
     path_to_info_file = os.path.join(CREATE_INFO_FILES, pkg_name + '.json')
+    
+    if isinstance(path_to_exchange_dir, list):
+        path_to_exchange_dir_sed = path_to_exchange_dir[0]
+        path_to_exchange_dir_dsp = path_to_exchange_dir[1]
     
     pkg_type = check_points.get_value('Type')
     dsp_status = check_points.get_value('Dsp')
@@ -97,14 +164,28 @@ def router(path_to_pkg: str, path_to_exchange_dir: str | list):
         send_info_msg()
         return
     
-    
-    
     if pkg_dir == TMP_MEDO:
-        
         if pkg_type == DOCUMENT or pkg_type == CONTAINER:
             if dsp_status is False:
-                fs.mv(path_to_pkg, )
+                fs.mv(path_to_pkg, path_to_exchange_dir_sed)
+                if SEND_INFO_FILES is True:
+                    fs.mv(path_to_info_file, SED_INFO_FILES_IN)
             
+            if dsp_status is True:
+                if OPERATING_MODE == 1:
+                    fs.mv(path_to_pkg, path_to_exchange_dir_sed)
+                    if SEND_INFO_FILES is True:
+                        fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+                
+                if OPERATING_MODE == 2:
+                    fs.mv(path_to_pkg, path_to_exchange_dir_dsp)
+                    if SEND_INFO_FILES is True:
+                        fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+                    if SENDING_MODE == 1:
+                        
+                    if SENDING_MODE == 2:
+                        pass
+                            
         if pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
             pass
     
@@ -133,6 +214,7 @@ def start():
     # Создаем структуру состоящую из директории поиска и временной директории для обработки для каждого направления движения пакетов.
     
     paths = [TMP_MEDO, TMP_SED, TMP_DSP]
+    
     # Запускаем процесс отдельный процесс для каждого направления
     with ProcessPoolExecutor() as executor:
         for path in paths:
