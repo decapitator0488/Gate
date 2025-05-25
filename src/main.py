@@ -18,4 +18,7 @@ if __name__ == '__main__':
     check_and_create_dirs_for_execution()
     logger.print_debug_log('[Проверка окружения выполнена...]')
     while True:
-        main()
+        try:
+            main()
+        except Exception as e:
+            logger.print_error_log("Ошибка выполнения программы: [{}]".format(e))

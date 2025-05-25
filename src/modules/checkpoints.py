@@ -21,6 +21,7 @@ class CheckPoints():
                     "Content": None,
                     "Zip": None,
                     "WhiteList": None,
+                    "Dsp": None
                 },
                 
                 "Data": {
@@ -33,10 +34,9 @@ class CheckPoints():
                     "UidDocInPkg": None,
                     "OwnerPkg": None,
                     "DocNumber": None,
-                    "Dsp": None
+                    "Classification": None
                 },
                 
-                "SendReady": None,
                 "Send": None,
                 "SendTime": None
             }

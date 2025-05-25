@@ -2,12 +2,12 @@ import os
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
-from modules.fs import FileSystem
-from modules.config import Logger
-
 from utils.var import *
 from utils.searcher import get_pkgs_list
-from utils.checkpoints import CheckPoints
+
+from modules.config import Logger
+from modules.fs import FileSystem
+from modules.checkpoints import CheckPoints
 
 from handlers.content import ContentChecker
 from handlers.zip import ZipChecker
@@ -15,8 +15,8 @@ from handlers.extension import ExtensionChecker
 from handlers.parser import XmlDataParser
 
 
-fs = FileSystem()
 logger = Logger(log_file='processing.log')
+fs = FileSystem()
 
 class Processing:
     def __init__(self, path_tmp_dir: str, backup_dir: str):
@@ -62,8 +62,9 @@ class Processing:
         # Распаковываем архив в сообщении если он есть
         if check_points.get_value('Zip') is None:
             zc = ZipChecker(path_to_pkg)
-            result_zip = zc.check()
             
+            result_zip = zc.check()
+
             if result_zip is True:
                 logger.print_info_log('Проверка архивов в сообщении {} выполнена'.format(os.path.basename(path_to_pkg)))
                 check_points.set_value('Zip', True)
@@ -92,8 +93,6 @@ class Processing:
         parser = XmlDataParser(path_to_pkg)
         parser.start()
         
-        
-    
     def run_processing(self):
         paths_to_pkgs_list = get_pkgs_list(self.path_tpm_dir)
         if len(paths_to_pkgs_list) == 0:

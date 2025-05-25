@@ -75,7 +75,7 @@ MAX_ZIP_NESTING = config['FunctionalSettings']['GeneralSettings']['CountMaxZipFi
 SEND_INFO_FILES = config['FunctionalSettings']['GeneralSettings']['SendInfoFiles']
 
 # Настройка отправки уведомлений на электронную почту
-SEND_AUTO_RESPONSE = config['FunctionalSettings']['GeneralSettings']['SendEmailNotification']
+SEND_EMAIL_RESPONSE = config['FunctionalSettings']['GeneralSettings']['SendEmailNotification']
 
 RECIPIENTS_EMAIL = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['EmailRecipientNotifications']
 IP_SMTP_SERVER = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['IpAddressSMTPServer']

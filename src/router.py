@@ -3,200 +3,202 @@ from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 
 from utils.searcher import get_pkgs_list
-from utils.checkpoints import CheckPoints
-from utils.dsp_uid import insert, select
+from utils.uid import insert_uid_dsp_pkg
 
 from modules.logger import Logger
 from modules.fs import FileSystem
+from modules.checkpoints import CheckPoints
+from modules.dsp import DspHandler
 
 from utils.var import *
 
 
-logger = Logger(log_file='Router.log')
+logger = Logger(log_file='router.log')
+fs = FileSystem()
 
 class Router():
     def __init__(self, path_to_pkg: str):
-        self.path_to_pkg = path_to_pkg
-        self.pkg_name = os.path.basename(path_to_pkg)
-        self.pkg_dir = os.path.dirname(path_to_pkg)
-        
-        self.path_to_info_file = os.path.join(CREATE_INFO_FILES, self.pkg_name + '.json')
-    
-    def send_pkg(self):
-        fs = FileSystem()
-        check_points = CheckPoints(self.path_to_pkg)
-        
-        pkg_type = check_points.get_value('Type')
-        dsp_status = check_points.get_value('Dsp')
-        
-        if self.pkg_dir == TMP_MEDO:
-            if pkg_type == DOCUMENT or self.pkg_type == CONTAINER:
-                if dsp_status is False:
-                    fs.mv(self.path_to_pkg, SED_IN)
-                    if SEND_INFO_FILES is True:
-                        fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
-                
-                if dsp_status is True:
-                    if OPERATING_MODE == 1:
-                        fs.mv(self.path_to_pkg, SED_IN)
-                        if SEND_INFO_FILES is True:
-                            fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
-                    
-                    if OPERATING_MODE == 2:
-                        fs.mv(self.path_to_pkg, DSP_IN)
-                        if SEND_INFO_FILES is True:
-                            fs.mv(self.path_to_info_file, DSP_INFO_FILES_IN)
-                        
-                        if SENDING_MODE == 1:
-                            #ToDo Сделать очистку пакта перед отправкой
-                            if SEND_INFO_FILES is True:
-                                fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
-                        if SENDING_MODE == 2:
-                            pass
-                                
-            if pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
-                owner_uid = check_points.get_value('OwnerPkg')
-                dsp_uid = select()
-                
-                if owner_uid not in dsp_uid:
-                    fs.mv(self.path_to_pkg, SED_IN)
-                    if SEND_INFO_FILES is True:
-                        fs.mv(self.path_to_info_file, SED_INFO_FILES_IN)
-                
-                if owner_uid in dsp_uid:
-                    fs.mv(self.path_to_pkg, DSP_IN)
-                    if SEND_INFO_FILES is True:
-                        fs.mv(self.path_to_info_file, DSP_INFO_FILES_IN)
-                    
-                    
-            
-    if pkg_dir == TMP_SED:
-        pass
+        """Инициализация класса маршрутизации пакетов МЭДО
 
-    if pkg_dir == TMP_DSP:
-        pass
-        
-def router(path_to_pkg: str, path_to_exchange_dir: str | list):
-    check_points = CheckPoints(path_to_pkg)
-    fs = FileSystem()
-    
-    pkg_name = os.path.basename(path_to_pkg)
-    pkg_dir = os.path.basename(path_to_pkg)
-    path_to_info_file = os.path.join(CREATE_INFO_FILES, pkg_name + '.json')
-    
-    if isinstance(path_to_exchange_dir, list):
-        path_to_exchange_dir_sed = path_to_exchange_dir[0]
-        path_to_exchange_dir_dsp = path_to_exchange_dir[1]
-    
-    pkg_type = check_points.get_value('Type')
-    dsp_status = check_points.get_value('Dsp')
-    
-    def send_info_msg():
-        """Функция для отправки Информационных сообщений в конечные директории
+        Args:
+            path_to_pkg (str): Путь до пакета МЭДО
         """
-        # Делаем резервную копию информационных файлов для админки
-        fs.cp(path_to_info_file, BACKUP_INFO_FILES)
+        # Создаем экземпляр класса CheckPoints для обрабатываемого пакета
+        self.check_points = CheckPoints(path_to_pkg)
+        self.dsp_handler = DspHandler(path_to_pkg)
         
-        # Рассылаем информационные файлы
-        if pkg_dir == TMP_MEDO:
-            if dsp_status is False:
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-            elif dsp_status is True:
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-            else:
-                fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-                fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
+        self.path_to_pkg = path_to_pkg # Путь до пакета
+        self.pkg_name = os.path.basename(path_to_pkg) # Имя пакета
+        self.pkg_dir = os.path.dirname(path_to_pkg) # Директория в который находится пакет
         
-        if pkg_dir == TMP_SED:
-            fs.mv(path_to_info_file, SED_INFO_FILES_OUT)
-        
-        if pkg_dir == TMP_DSP:
-            fs.mv(path_to_info_file, DSP_INFO_FILES_OUT)
-    
-    def check_error_read_xml():
-        for key, value in check_points.get_value('Data').items():
-            if value is None or value is False:
-                return False
-        return True
-    
-    # Проверяем пакет на ошибки во время чтения xml файла
-    result_read_xml = check_error_read_xml()
-    if result_read_xml is False:
-        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - XML Error')
-        
-        fs.mv(path_to_pkg, BLOCKED_XML)
+        self.path_to_info_file = os.path.join(CREATE_INFO_FILES, self.pkg_name + '.json') # Путь до информационного файла с информацией о передаваемом пакете
 
-        check_points.set_value('Send', False)
-        check_points.set_value('SendTime', False)
-        send_info_msg()
-        return
-    
-    # Проверяем, что пакет не прошел проверку на Консистентность
-    if USE_CONTENT_FILTER is True and check_points.get_value('Content') is False:
-        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Content Error')
+        self.dsp_status = self.check_points.get_value('Dsp')
         
-        fs.mv(path_to_pkg, BLOCKED_CONTENT)
-        
-        check_points.set_value('Send', False)
-        check_points.set_value('SendTime', False)
-        send_info_msg()
-        return
+        self.routing_pkg()
 
-    # Проверяем, что пакет не прошел проверку содержащихся архивов
-    if check_points.get_value('Zip') is False:
-        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - Zip Error')
-        
-        fs.mv(path_to_pkg, BLOCKED_ZIP)
-
-        check_points.set_value('Send', False)
-        check_points.set_value('SendTime', False)
-        send_info_msg()
-        return
-    
-    # Проверяем, что пакет не прошел проверку белого списка расширений файлов в пакете
-    if USE_WHITE_LIST_FILTER is True and check_points.get_value('WhiteList') is False:
-        logger.print_error_log(f'Сообщение {pkg_name} заблокировано на сервере Шлюз. Причина - WhiteList Error')
-        
-        fs.mv(path_to_pkg, BLOCKED_WHITE_LIST)
-
-        check_points.set_value('Send', False)
-        check_points.set_value('SendTime', False)
-        send_info_msg()
-        return
-    
-    if pkg_dir == TMP_MEDO:
-        if pkg_type == DOCUMENT or pkg_type == CONTAINER:
-            if dsp_status is False:
-                fs.mv(path_to_pkg, path_to_exchange_dir_sed)
-                if SEND_INFO_FILES is True:
-                    fs.mv(path_to_info_file, SED_INFO_FILES_IN)
-            
-            if dsp_status is True:
-                if OPERATING_MODE == 1:
-                    fs.mv(path_to_pkg, path_to_exchange_dir_sed)
-                    if SEND_INFO_FILES is True:
-                        fs.mv(path_to_info_file, SED_INFO_FILES_IN)
+    def _update_info_file(self):
+        self.check_points.set_value('Send', True)
                 
-                if OPERATING_MODE == 2:
-                    fs.mv(path_to_pkg, path_to_exchange_dir_dsp)
-                    if SEND_INFO_FILES is True:
-                        fs.mv(path_to_info_file, DSP_INFO_FILES_IN)
-                    if SENDING_MODE == 1:
-                        
-                    if SENDING_MODE == 2:
-                        pass
-                            
-        if pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
-            pass
+        current_time = datetime.now()
+        formatted_time = current_time.strftime("%H:%M:%S")
+        self.check_points.set_value('SendTime', formatted_time)
+        self.check_points.save_info_file()
     
-    if pkg_dir == TMP_SED:
-        pass
+    def _handle_medo_pkg(self):
+        """Обрабатывает пакет от ГУ МЭДО, перемещая его и информационные файлы в целевые директории. \n
+        Учитывает статус ДСП, режим работы (OPERATING_MODE) и режим отправки (SENDING_MODE)."""
+        # Режим без выделенного контура для обработки ДСП
+        if OPERATING_MODE == 1:
+            if fs.cp(os.path.join(BACKUP_IN, self.pkg_name), SED_IN):
+                logger.print_info_log('Сообщение {} отправлено на Сервер СЭД'.format(self.pkg_name))
+                
+                self._update_info_file()
+            
+                if SEND_INFO_FILES is True:
+                    if fs.cp(self.path_to_info_file, SED_INFO_FILES_IN):
+                        logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+            
+            fs.rm(self.path_to_pkg)
+        
+        # Режим с выделенным контуром для обработки ДСП
+        elif OPERATING_MODE == 2:
+            # Режим смешенной отправки пакетов МЭДО
+            if SENDING_MODE == 1:
+                # Если сообщение с ограничительной пометкой ДСП
+                if self.dsp_status is True:
+                    if fs.cp(os.path.join(BACKUP_IN, self.pkg_name), DSP_IN):
+                        logger.print_info_log('Сообщение {} отправлено на АРМ ДСП'.format(self.pkg_name))
+                        
+                        self._update_info_file()
+                        
+                        if SEND_INFO_FILES is True:
+                            if fs.cp(self.path_to_info_file, DSP_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на АРМ ДСП'.format(self.pkg_name))
+                    
+                    self.dsp_handler.clean_dsp_content()
+                    
+                    if fs.cp(self.path_to_pkg, SED_IN):
+                        logger.print_info_log('Сообщение {} c очищенным ДСП содержимым отправлено на Сервер СЭД'.format(self.pkg_name))
+                        
+                        self._update_info_file()
 
-    if pkg_dir == TMP_DSP:
-        pass
+                        if SEND_INFO_FILES is True:
+                            if fs.cp(self.path_to_info_file, SED_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+                
+                # Если сообщение без ограничительной пометки ДСП
+                elif self.dsp_status is False:
+                    if fs.cp(os.path.join(BACKUP_IN, self.pkg_name), SED_IN) and fs.cp(os.path.join(BACKUP_IN, self.pkg_name), DSP_IN):
+                        logger.print_info_log('Сообщение {} отправлено на Сервер СЭД и АРМ ДСП'.format(self.pkg_name))
+                        
+                        self._update_info_file()
+                        
+                        if SEND_INFO_FILES is True:
+                            if fs.cp(self.path_to_info_file, SED_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+                            if fs.cp(self.path_to_info_file, DSP_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на АРМ ДСП'.format(self.pkg_name))
+            
+            # Режим раздельной отправки пакетов МЭДО
+            elif SENDING_MODE == 2:
+                # Если сообщение с ограничительной пометкой ДСП
+                if self.dsp_status is True:
+                    if fs.cp(os.path.join(BACKUP_IN, self.pkg_name), DSP_IN):
+                        logger.print_info_log('Сообщение {} отправлено на АРМ ДСП'.format(self.pkg_name))
+                        
+                        self._update_info_file()
+                        
+                        if SEND_INFO_FILES is True:
+                            if fs.cp(self.path_to_info_file, DSP_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на АРМ ДСП'.format(self.pkg_name))
+                
+                # Если сообщение без ограничительной пометки ДСП
+                elif self.dsp_status is False:
+                    if fs.cp(os.path.join(BACKUP_IN, self.pkg_name), SED_IN):
+                        logger.print_info_log('Сообщение {} отправлено на Сервер СЭД'.format(self.pkg_name))
+                        
+                        self._update_info_file()
+                        
+                        if SEND_INFO_FILES is True:
+                            if fs.cp(self.path_to_info_file, SED_INFO_FILES_IN):
+                                logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+    
+    def _handle_sed_pkg(self):
+        """Обрабатывает пакет от Сервера СЭД, перемещая его и информационные файлы в целевые директории. \n
+        Учитывает статус ДСП, режим работы (OPERATING_MODE) и режим отправки (SENDING_MODE)."""
+        # Режим без выделенного контура для обработки ДСП
+        if OPERATING_MODE == 1:
+            if fs.cp(os.path.join(BACKUP_OUT, self.pkg_name), MEDO_OUT):
+                logger.print_info_log('Сообщение {} отправлено в ГУ МЭДО'.format(self.pkg_name))
+                
+                self._update_info_file()
+                
+                if SEND_INFO_FILES is True:
+                    if fs.cp(self.path_to_info_file, SED_INFO_FILES_OUT):
+                        logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+        
+        # Режим с выделенным контуром для обработки ДСП
+        elif OPERATING_MODE == 2:
+            # Если сообщение с ограничительной пометкой ДСП
+            if self.dsp_status is True:
+                 if fs.cp(os.path.join(BACKUP_OUT, self.pkg_name), BLOCKED_DSP):
+                    logger.print_info_log('Сообщение {} отправлено в ГУ МЭДО'.format(self.pkg_name))
+                    
+                    self._update_info_file()
+                    
+                    if SEND_INFO_FILES is True:
+                        if fs.cp(self.path_to_info_file, SED_INFO_FILES_OUT):
+                            logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+            
+            # Если сообщение без ограничительной пометки ДСП
+            elif self.dsp_status is False:
+                if fs.cp(os.path.join(BACKUP_OUT, self.pkg_name), MEDO_OUT):
+                    logger.print_info_log('Сообщение {} отправлено в ГУ МЭДО'.format(self.pkg_name))
+                    
+                    self.check_points.set_value('Send', False)
+                    
+                    if SEND_INFO_FILES is True:
+                        if fs.cp(self.path_to_info_file, SED_INFO_FILES_OUT):
+                            logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+    
+    def _handle_dsp_pkg(self):
+        """Обрабатывает пакет от АРМ ДСП, перемещая его и информационные файлы в целевые директории. \n
+        Учитывает статус ДСП, режим работы (OPERATING_MODE) и режим отправки (SENDING_MODE)."""
+        # Режим без выделенного контура для обработки ДСП
+        if OPERATING_MODE == 1:
+            ...
+        # Режим с выделенным контуром для обработки ДСП
+        elif OPERATING_MODE == 2:
+            uid_pkg = self.check_points.get_value('UidPkg')
+            uid_doc_in_pkg = self.check_points.get_value('UidDocInPkg')
+                    
+            insert_uid_dsp_pkg(uid_pkg)
+            insert_uid_dsp_pkg(uid_doc_in_pkg)
+            
+            if fs.cp(os.path.join(BACKUP_OUT, self.pkg_name), MEDO_OUT):
+                logger.print_info_log('Сообщение {} отправлено в ГУ МЭДО'.format(self.pkg_name))
+                
+                self.check_points.set_value('Send', False)
+                
+                if SEND_INFO_FILES is True:
+                    if fs.cp(self.path_to_info_file, DSP_INFO_FILES_OUT):
+                        logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
+    
+    def routing_pkg(self):
+        if self.pkg_dir == TMP_MEDO:
+            self._handle_medo_pkg()
+        elif self.pkg_dir == TMP_SED:
+            self._handle_sed_pkg()
+        elif self.pkg_dir == TMP_DSP:
+            self._handle_dsp_pkg()
+            
+        fs.rm(self.path_to_pkg)
+        fs.cp(self.path_to_info_file, BACKUP_INFO_FILES)
+        fs.rm(self.path_to_info_file)
         
     
-def run_routing(search_dir: str, path_to_exchange_dir: str | list):
+def run_routing(search_dir: str):
     paths_to_pkgs_list = get_pkgs_list(search_dir)
     if len(paths_to_pkgs_list) == 0:
         return
@@ -208,9 +210,10 @@ def run_routing(search_dir: str, path_to_exchange_dir: str | list):
     # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         for path_to_pkg in paths_to_pkgs_list:
-            executor.submit(router, path_to_pkg)    
-                
-def start():  
+            executor.submit(Router, path_to_pkg)    
+
+             
+def start():
     # Создаем структуру состоящую из директории поиска и временной директории для обработки для каждого направления движения пакетов.
     
     paths = [TMP_MEDO, TMP_SED, TMP_DSP]

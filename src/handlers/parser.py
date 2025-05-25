@@ -2,7 +2,8 @@ import os
 import xml.etree.ElementTree as ET
 
 from modules.logger import Logger
-from utils.checkpoints import CheckPoints
+from modules.dsp import DspHandler
+from modules.checkpoints import CheckPoints
 from utils.var import *
 
 
@@ -83,6 +84,7 @@ class XmlDataParser:
      
     def start(self):
         check_points = CheckPoints(self.path_to_pkg)
+        dsp_handler = DspHandler(self.path_to_pkg)
         
         pkg_type = None
         pkg_version = None
@@ -92,7 +94,8 @@ class XmlDataParser:
         uid_doc_in_pkg = None
         uid_owner_pkg = None
         doc_number = None
-        dsp_tag = None
+        classification_tag = None
+        dsp_status = None
         
         path_to_document_xml_file = self.__get_document_xml_file()
         xml_document_tree = self.__read_xml_file(path_to_document_xml_file)
@@ -147,15 +150,21 @@ class XmlDataParser:
         # Проверяем метку ДСП для пакетов типа Документ или Контейнер
         if pkg_type == DOCUMENT or pkg_type == CONTAINER:
             if zip_check_result is True:
-                dsp_tag = self.__get_tag_value(xml_passport_tree, 'classification')
+                classification_tag = self.__get_tag_value(xml_passport_tree, 'classification')
             elif zip_check_result is None:
                 if pkg_type == DOCUMENT or (pkg_type == CONTAINER and pkg_version == '2.7'):
-                    dsp_tag = self.__get_tag_value(xml_document_tree, 'classification')
+                    classification_tag = self.__get_tag_value(xml_document_tree, 'classification')
                 else:
-                    dsp_tag = None
+                    classification_tag = None
             else:
-                dsp_tag = None
+                classification_tag = None
         
+        # Проверка гриф информации в пакете
+        if pkg_type == DOCUMENT or pkg_type == CONTAINER:
+            dsp_status = dsp_handler.check_dsp_mark_in_container_or_document(classification_tag)
+        elif pkg_type == ACKNOWLEDGMENT or pkg_type == NOTIFICATIONS:
+            dsp_status = dsp_handler.check_dsp_mark_in_acknowledgment_or_notifications(uid_owner_pkg)
+               
         check_points.set_value('Name', os.path.basename(self.path_to_pkg))
         check_points.set_value('Type', pkg_type)
         check_points.set_value('Version', pkg_version)
@@ -165,6 +174,7 @@ class XmlDataParser:
         check_points.set_value('UidDocInPkg', uid_doc_in_pkg)
         check_points.set_value('OwnerPkg', uid_owner_pkg)
         check_points.set_value('DocNumber', doc_number)
-        check_points.set_value('Dsp', dsp_tag)
+        check_points.set_value('Classification', classification_tag)
+        check_points.set_value('Dsp', dsp_status)
         check_points.save_info_file()
         

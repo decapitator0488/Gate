@@ -81,14 +81,14 @@ class Receiver():
         if not paths_to_pkgs_list:
             return valid_pkgs_list
             
-        logger.print_info_log('Список найденных сообщений в директории {} [{}]'.format(self.search_dir, paths_to_pkgs_list))
+        logger.print_info_log('Список найденных сообщений в директории {} {}'.format(self.search_dir, paths_to_pkgs_list))
         
         for path_to_pkg in paths_to_pkgs_list:
             if check_valid_pkg(path_to_pkg) is True and counter <= max_chunk:
                 counter += 1
                 valid_pkgs_list.append(path_to_pkg)
                 
-        logger.print_info_log('Список валидных сообщений в директории {} [{}]'.format(self.search_dir, paths_to_pkgs_list))
+        logger.print_info_log('Список валидных сообщений в директории {} {}'.format(self.search_dir, paths_to_pkgs_list))
         return valid_pkgs_list
                 
 
