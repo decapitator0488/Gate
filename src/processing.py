@@ -100,15 +100,12 @@ class Processing:
         
         # Получаем кол-во ядер процессора для регулировки кол-ва создаваемых потоков
         cpu_count = os.cpu_count() or 1  # Получаем количество доступных CPU
-        max_workers = cpu_count * 3  # Увеличиваем количество потоков для I/O-bound задач
+        max_workers = cpu_count * THREAD_MULTIPLIER  # Увеличиваем количество потоков для I/O-bound задач
         
         # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             for path_to_pkg in paths_to_pkgs_list:
-                try:
-                    executor.submit(self.execute_handlers, path_to_pkg)
-                except Exception as e:
-                    print(f'Ошибка обработки пакета {os.path.basename(path_to_pkg)}, : {e}')
+                executor.submit(self.execute_handlers, path_to_pkg)
 
 def start():
     start_params = {

@@ -10,6 +10,8 @@ from modules.fs import FileSystem
 from modules.checkpoints import CheckPoints
 from modules.dsp import DspHandler
 
+from handlers.error import ErrorHandlers
+
 from utils.var import *
 
 
@@ -25,7 +27,10 @@ class Router():
         """
         # Создаем экземпляр класса CheckPoints для обрабатываемого пакета
         self.check_points = CheckPoints(path_to_pkg)
+        # Создаем экземпляр класса DspHandler для записи uid ДСП сообщений
         self.dsp_handler = DspHandler(path_to_pkg)
+        # Создания экземпляр класса ErrorHandlers для обработки ошибок
+        self.error_handlers = ErrorHandlers(path_to_pkg)
         
         self.path_to_pkg = path_to_pkg # Путь до пакета
         self.pkg_name = os.path.basename(path_to_pkg) # Имя пакета
@@ -186,6 +191,9 @@ class Router():
                         logger.print_info_log('Информационное сообщение для сообщения {} отправлено на Сервер СЭД'.format(self.pkg_name))
     
     def routing_pkg(self):
+        if self.error_handlers.check_errors() is False:
+            return
+        
         if self.pkg_dir == TMP_MEDO:
             self._handle_medo_pkg()
         elif self.pkg_dir == TMP_SED:
@@ -205,7 +213,7 @@ def run_routing(search_dir: str):
     
     # Получаем кол-во ядер процессора для регулировки кол-ва создаваемых потоков
     cpu_count = os.cpu_count() or 1  # Получаем количество доступных CPU
-    max_workers = cpu_count * 3  # Увеличиваем количество потоков для I/O-bound задач
+    max_workers = cpu_count * THREAD_MULTIPLIER  # Увеличиваем количество потоков для I/O-bound задач
     
     # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
     with ThreadPoolExecutor(max_workers=max_workers) as executor:

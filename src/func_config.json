@@ -25,6 +25,8 @@
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
 
+            "ThreadMultiplier": 3,
+
             "SendInfoFiles": true,
 
             "SendEmailNotification": false,

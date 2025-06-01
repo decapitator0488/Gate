@@ -71,6 +71,9 @@ USE_INTEGRITY_CONTROL = config['FunctionalSettings']['GeneralSettings']['UseInte
 MAX_ZIP = config['FunctionalSettings']['GeneralSettings']['CountMaxZipFileInMsg']
 MAX_ZIP_NESTING = config['FunctionalSettings']['GeneralSettings']['CountMaxZipFileNestingInMsg']
 
+# Множитель потоков
+THREAD_MULTIPLIER = config['FunctionalSettings']['GeneralSettings']['ThreadMultiplier']
+
 # Использовать ли отправку информационных файлов
 SEND_INFO_FILES = config['FunctionalSettings']['GeneralSettings']['SendInfoFiles']
 

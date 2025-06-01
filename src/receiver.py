@@ -97,7 +97,7 @@ class Receiver():
         """
         # Получаем кол-во ядер процессора для регулировки кол-ва создаваемых потоков
         cpu_count = os.cpu_count() or 1  # Получаем количество доступных CPU
-        max_workers = cpu_count * 3  # Увеличиваем количество потоков для I/O-bound задач
+        max_workers = cpu_count * THREAD_MULTIPLIER  # Увеличиваем количество потоков для I/O-bound задач
         
         # Получаем порцию валидных пакетов
         valid_pkgs_list = self.__get_valid_pkgs_list()
