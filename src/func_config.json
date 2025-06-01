@@ -13,9 +13,9 @@
         },
         
         "FilterSettings": {
-            "UseContentFiler": true,
-            "UseNestingZipFiler": true, 
-            "UseWhiteListFiler": true
+            "UseContentFiler": false,
+            "UseNestingZipFiler": false, 
+            "UseWhiteListFiler": false
         },
 
         "GeneralSettings":{
@@ -27,7 +27,7 @@
 
             "ThreadMultiplier": 3,
 
-            "SendInfoFiles": true,
+            "SendInfoFiles": false,
 
             "SendEmailNotification": false,
             "EmailSettings":{

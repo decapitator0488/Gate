@@ -36,6 +36,8 @@
 
             "SendInfoFiles": false,
 
+            "ThreadMultiplier": 3,
+
             "SendEmailNotification": false,
             "EmailSettings":{
                 "EmailRecipientNotifications": "",

@@ -17,6 +17,9 @@ class DspHandler:
         self.pkg_name = os.path.basename(path_to_pkg)
     
     def check_dsp_mark_in_container_or_document(self, classification_tag: str) -> bool:
+        if classification_tag is None:
+            return False
+        
         for mark in DSP_MARKS:
             if classification_tag.lower() == str(mark).lower():
                 return True

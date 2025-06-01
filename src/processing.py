@@ -90,8 +90,11 @@ class Processing:
         logger.print_info_log('Проверка сообщения {} выполнена'.format(os.path.basename(path_to_pkg)))
         
         # Запускаем парсинг
-        parser = XmlDataParser(path_to_pkg)
-        parser.start()
+        try:
+            parser = XmlDataParser(path_to_pkg)
+            parser.start()
+        except Exception as e:
+            print(e)
         
     def run_processing(self):
         paths_to_pkgs_list = get_pkgs_list(self.path_tpm_dir)
