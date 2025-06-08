@@ -1,7 +1,7 @@
 import os
 
 from modules.logger import Logger
-from utils.var import config, SEND_INFO_FILES, SEND_AUTO_RESPONSE
+from utils.var import config, SEND_INFO_FILES
 
 
 logger = Logger()
@@ -46,7 +46,4 @@ def check_and_create_dirs_for_execution():
         if isinstance(value, dict):
             ...
         else:
-            if SEND_AUTO_RESPONSE is False and "Acknowledgment" in key:
-                ...
-            else:
-                check_dir_exist(config["DirectoriesSettings"]["SettingTmpDirectories"][key])
+            check_dir_exist(config["DirectoriesSettings"]["SettingTmpDirectories"][key])

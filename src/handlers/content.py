@@ -1,6 +1,10 @@
 import os
 import configparser
 
+from modules.config import Logger
+
+
+logger = Logger(log_file='processing.log')
 
 class ContentChecker:
     def __init__(self, path_to_pkg: str):
@@ -34,7 +38,7 @@ class ContentChecker:
         
         for file in os.listdir(path_to_pkg):
             if not file.endswith('.ini') and not file.endswith('.ltr'):
-                find_files.append(file)
+                find_files.append(str(file))
 
         return find_files
         
@@ -54,10 +58,10 @@ class ContentChecker:
         for selection in ltr_ini_file.sections():
             if selection == "ФАЙЛЫ":
                 for declared_file in ltr_ini_file["ФАЙЛЫ"].items():
-                    declared_files.append(declared_file[1])
+                    declared_files.append(str(declared_file[1]))
             elif selection == "ТЕКСТ":
                 for declared_file in ltr_ini_file["ТЕКСТ"].items():
-                    declared_files.append(declared_file[1])
+                    declared_files.append(str(declared_file[1]))
                     
         declared_files_clean = list(dict.fromkeys(declared_files))
 
@@ -65,9 +69,20 @@ class ContentChecker:
          
     def check(self):
         find_file_list = self.get_find_files_list(self.path_to_pkg)
-        declared_files_list = self.get_declared_file_list(self.path_to_pkg)
+        find_file_list_sorted = sorted(find_file_list)
         
-        if find_file_list != declared_files_list:
+        try:
+            declared_files_list = self.get_declared_file_list(self.path_to_pkg)
+        except Exception as e:
+            logger.print_error_log('Ошибка получения списка заявленных файлов в сообщении {}. {}'.format(os.path.basename(self.path_to_pkg), e))
+            return False
+        
+        declared_files_list_sorted = sorted(declared_files_list)
+        
+        logger.print_info_log(f'Найденные файлы в сообщении {os.path.basename(self.path_to_pkg)} - {find_file_list_sorted}')
+        logger.print_info_log(f'Заявленные файлы в сообщении {os.path.basename(self.path_to_pkg)} - {declared_files_list_sorted}')
+        
+        if find_file_list_sorted != declared_files_list_sorted:
             return False
         else:
             return True

@@ -128,7 +128,10 @@ class FileSystem:
             logger.print_error_log("Исходный файл для удаления не найден по пути {}".format)
         
         try:
-            rmtree(src)
+            if os.path.isdir(src):
+                rmtree(src)
+            elif os.path.isfile(src):
+                os.remove(src)
         except Exception as e:
             logger.print_error_log("UnknownError({}): Ошибка удаления файла {}  из директории {}".format(e, pkg_name, os.path.dirname(src)))
             return False

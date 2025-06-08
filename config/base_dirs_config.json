@@ -44,10 +44,6 @@
 
             "PathToDirCreateInfoFiles": "/usr/lib/GateApp/tmp/InfoFiles",
             
-            "PathToDirCreateAcknowledgment": "/usr/lib/GateApp/tmp/tmpAcknowledgment",
-
-            "PathToTmpDirUnpackZipFiles": "/usr/lib/GateApp/tmp/tmpZipUnpack",
-            
             "PathToTmpDirHandlerPkgFromMedo": "/usr/lib/GateApp/tmp/tmpIn",
             "PathToTmpDirHandlerPkgFromServerSed": "/usr/lib/GateApp/tmp/tmpOutSed",
             "PathToTmpDirHandlerPkgFromArmDsp": "/usr/lib/GateApp/tmp/tmpOutDsp",

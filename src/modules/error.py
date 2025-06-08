@@ -94,8 +94,6 @@ class ErrorHandlers:
         return True
     
     def check_errors(self):
-        print('Проверяем ошибки в процессе обработки ТК')
-        
         content_filter_status_result = self._check_content_filter_status()
         zip_filter_status_result = self._check_zip_filter_status()
         white_list_filter_status_result = self._check_white_list_filter_status()

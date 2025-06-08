@@ -44,10 +44,6 @@
 
             "PathToDirCreateInfoFiles": "",
             
-            "PathToDirCreateAcknowledgment": "",
-
-            "PathToTmpDirUnpackZipFiles": "",
-            
             "PathToTmpDirHandlerPkgFromMedo": "",
             "PathToTmpDirHandlerPkgFromServerSed": "",
             "PathToTmpDirHandlerPkgFromArmDsp": "",

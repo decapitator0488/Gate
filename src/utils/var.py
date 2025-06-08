@@ -37,8 +37,6 @@ EXTERNAL_SED = config['DirectoriesSettings']['SettingTmpDirectories']['SettingDi
 EXTERNAL_DSP = config['DirectoriesSettings']['SettingTmpDirectories']['SettingDirectoriesForExternalProcessing']['PathToDirForExternalProcessingFromArmDsp']
 
 CREATE_INFO_FILES = config['DirectoriesSettings']['SettingTmpDirectories']['PathToDirCreateInfoFiles']
-CREATE_ACKNOWLEDGMENT = config['DirectoriesSettings']['SettingTmpDirectories']['PathToDirCreateAcknowledgment']
-ZIP_UNPACK = config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirUnpackZipFiles']
 TMP_MEDO = config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirHandlerPkgFromMedo']
 TMP_SED = config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirHandlerPkgFromServerSed']
 TMP_DSP = config['DirectoriesSettings']['SettingTmpDirectories']['PathToTmpDirHandlerPkgFromArmDsp']
