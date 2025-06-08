@@ -24,7 +24,7 @@ class Processing:
         self.backup_dir = backup_dir
         self.run_processing() 
     
-    def execute_handlers(self, path_to_pkg: str) -> None:
+    def _execute_handlers(self, path_to_pkg: str) -> None:
         """Метод для запуска проверок полученного пакета
 
         Args:
@@ -90,11 +90,10 @@ class Processing:
         logger.print_info_log('Проверка сообщения {} выполнена'.format(os.path.basename(path_to_pkg)))
         
         # Запускаем парсинг
-        try:
-            parser = XmlDataParser(path_to_pkg)
-            parser.start()
-        except Exception as e:
-            print(e)
+
+        parser = XmlDataParser(path_to_pkg)
+        parser.start()
+
         
     def run_processing(self):
         paths_to_pkgs_list = get_pkgs_list(self.path_tpm_dir)
@@ -108,7 +107,7 @@ class Processing:
         # Запускаем потоки для копирования валидных пакетов во временную директория для обработки
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             for path_to_pkg in paths_to_pkgs_list:
-                executor.submit(self.execute_handlers, path_to_pkg)
+                executor.submit(self._execute_handlers, path_to_pkg)
 
 def start():
     start_params = {

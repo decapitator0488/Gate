@@ -28,7 +28,7 @@ class Receiver():
         # Запускаем функцию приема пакетов при инициализации класса
         self.receive()
     
-    def __get_valid_pkgs_list(self):
+    def _get_valid_pkgs_list(self):
         """Функция получения списка валидных пакетов определенной порции\n
            Значение кол-ва пакетов в порции задается в файле конфигурации
         """ 
@@ -100,7 +100,7 @@ class Receiver():
         max_workers = cpu_count * THREAD_MULTIPLIER  # Увеличиваем количество потоков для I/O-bound задач
         
         # Получаем порцию валидных пакетов
-        valid_pkgs_list = self.__get_valid_pkgs_list()
+        valid_pkgs_list = self._get_valid_pkgs_list()
         
         # Проверяем на пустоту списка
         if len(valid_pkgs_list) == 0:

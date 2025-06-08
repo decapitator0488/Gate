@@ -9,8 +9,7 @@ from modules.logger import Logger
 from modules.fs import FileSystem
 from modules.checkpoints import CheckPoints
 from modules.dsp import DspHandler
-
-from handlers.error import ErrorHandlers
+from modules.error import ErrorHandlers
 
 from utils.var import *
 
@@ -30,7 +29,7 @@ class Router():
         # Создаем экземпляр класса DspHandler для записи uid ДСП сообщений
         self.dsp_handler = DspHandler(path_to_pkg)
         # Создания экземпляр класса ErrorHandlers для обработки ошибок
-        self.error_handlers = ErrorHandlers(path_to_pkg)
+        self.error_handlers = ErrorHandlers(path_to_pkg, self.check_points)
         
         self.path_to_pkg = path_to_pkg # Путь до пакета
         self.pkg_name = os.path.basename(path_to_pkg) # Имя пакета

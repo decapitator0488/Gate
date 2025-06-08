@@ -1,6 +1,6 @@
 from modules.config import config
 
-""" <------------Назначаем константы------------> """
+""" <------------Константы------------> """
 """ <------------Для директорий------------> """
 # Директории обмена
 MEDO_IN = config['DirectoriesSettings']['SettingExchangeDirectories']['PathToDirInMedo']
@@ -67,12 +67,12 @@ TIME_STAMP = config['FunctionalSettings']['GeneralSettings']['PkgReceiptDelay']
 # Использования контроля целостности при копировании файлов
 USE_INTEGRITY_CONTROL = config['FunctionalSettings']['GeneralSettings']['UseIntegrityControl']
 
+# Множитель потоков
+THREAD_MULTIPLIER = config['FunctionalSettings']['GeneralSettings']['ThreadMultiplier']
+
 # Параметры для работы с архивами
 MAX_ZIP = config['FunctionalSettings']['GeneralSettings']['CountMaxZipFileInMsg']
 MAX_ZIP_NESTING = config['FunctionalSettings']['GeneralSettings']['CountMaxZipFileNestingInMsg']
-
-# Множитель потоков
-THREAD_MULTIPLIER = config['FunctionalSettings']['GeneralSettings']['ThreadMultiplier']
 
 # Использовать ли отправку информационных файлов
 SEND_INFO_FILES = config['FunctionalSettings']['GeneralSettings']['SendInfoFiles']
@@ -87,11 +87,6 @@ USE_TLS = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['UseT
 USE_SSL = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['UseSSL']
 PATH_TO_CRED = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['PathToCredentialsFile']
 GATE_EMAIL_NAME = config['FunctionalSettings']['GeneralSettings']['EmailSettings']['EmailGate']
-
-# Настройка отправки автоматических квитанций
-SEND_AUTO_RESPONSE = config['FunctionalSettings']['GeneralSettings']['SendAutoResponse']
-UID_ORG = config['FunctionalSettings']['GeneralSettings']['AutoResponseSettings']['UIDOrganization']
-NAME_ORG = config['FunctionalSettings']['GeneralSettings']['AutoResponseSettings']['NameOrganization']
 
 # Список расширений для файлов доступных к передаче
 WHITE_LIST_EXTENSION = config['FunctionalSettings']['WhiteListExtension']

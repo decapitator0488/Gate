@@ -19,40 +19,26 @@
         },
 
         "GeneralSettings":{
-            "DirectoryPollingFrequency": 30,
-
             "PkgReceiptDelay": 30,
 
-            "HashSettings":{
-                "CountingFrequencyHash": 5,
-                "MaxHashCounter": 20,
-                "BackupHashFilterMsg": true,
-                "AcceptHashFilerMsg": false,
-                "UseIntegrityControl": false
-            },
+            "UseIntegrityControl": false,
+
+            "ThreadMultiplier": 3,
 
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
-
+            
             "SendInfoFiles": false,
-
-            "ThreadMultiplier": 3,
 
             "SendEmailNotification": false,
             "EmailSettings":{
                 "EmailRecipientNotifications": "",
                 "IpAddressSMTPServer": "",
                 "Port": "",
-                "lUseTLS": false,
+                "UseTLS": false,
                 "UseSSL": false,
                 "PathToCredentialsFile": "",
                 "EmailGate": ""
-            },
-
-            "SendAutoResponse": false,
-            "AutoResponseSettings":{
-                "UIDOrganization": "",
-                "NameOrganization": ""
             }
         },
 

@@ -13,21 +13,22 @@
         },
         
         "FilterSettings": {
-            "UseContentFiler": false,
-            "UseNestingZipFiler": false, 
-            "UseWhiteListFiler": false
+            "UseContentFiler": true,
+            "UseNestingZipFiler": true, 
+            "UseWhiteListFiler": true
         },
-
+        
         "GeneralSettings":{
             "PkgReceiptDelay": 30,
+
             "UseIntegrityControl": false,
+
+            "ThreadMultiplier": 3,
 
             "CountMaxZipFileInMsg": 16,
             "CountMaxZipFileNestingInMsg": 3,
 
-            "ThreadMultiplier": 3,
-
-            "SendInfoFiles": false,
+            "SendInfoFiles": true,
 
             "SendEmailNotification": false,
             "EmailSettings":{
@@ -38,12 +39,6 @@
                 "UseSSL": false,
                 "PathToCredentialsFile": "",
                 "EmailGate": ""
-            },
-
-            "SendAutoResponse": false,
-            "AutoResponseSettings":{
-                "UIDOrganization": "",
-                "NameOrganization": ""
             }
         },
         

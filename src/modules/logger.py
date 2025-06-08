@@ -48,7 +48,12 @@ class Logger():
 
     def print_error_log(self, message):
         """Записывает сообщение об ошибке в лог."""
-        self.head_logger.error(message)
+        caller_frame = inspect.currentframe().f_back
+        caller_function = caller_frame.f_code.co_name  # Имя вызывающей функции
+        caller_line_number = caller_frame.f_lineno     # Номер строки вызова
+        caller_file_name = caller_frame.f_code.co_filename  # Имя файла вызова
+        # Записываем сообщение в лог с дополнительной информацией
+        self.head_logger.error(f"{message} (функция: {caller_function}, строка: {caller_line_number}, файл: {caller_file_name})")
 
     def print_critical_log(self, message):
         """Записывает критическое сообщение в лог."""

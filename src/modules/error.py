@@ -5,14 +5,18 @@ from utils.var import *
 from modules.logger import Logger
 from modules.fs import FileSystem
 from modules.checkpoints import CheckPoints
+from modules.email import Email
+
+from template import email_template
 
 
-logger = Logger()
+logger = Logger(log_file='router.log')
 fs = FileSystem()
+email = Email()
 
 class ErrorHandlers:
-    def __init__(self, path_to_pkg: str):
-        self.check_points = CheckPoints(path_to_pkg)
+    def __init__(self, path_to_pkg: str, check_points: CheckPoints):
+        self.check_points = check_points
         
         
         self.path_to_pkg = path_to_pkg
@@ -24,7 +28,6 @@ class ErrorHandlers:
         self.content_filter_status = self.check_points.get_value('Content')
         self.zip_filter_status = self.check_points.get_value('Zip')
         self.white_list_filter_status = self.check_points.get_value('WhiteList')
-        
         self.dsp_status = self.check_points.get_value('Dsp')
     
     def _update_info_file(self):
@@ -52,6 +55,9 @@ class ErrorHandlers:
                 if SEND_INFO_FILES is True:
                     if fs.cp(self.path_to_info_file, self._get_info_file_dir()):
                         logger.print_info_log('Информационное сообщение для сообщения {} отправлено'.format(self.pkg_name))
+                if SEND_EMAIL_RESPONSE is True:
+                    subject, msg = email_template.content_error(self.pkg_name)
+                    email.send_email(subject, msg)
             return False
         return True
     
@@ -65,6 +71,9 @@ class ErrorHandlers:
                 if SEND_INFO_FILES is True:
                     if fs.cp(self.path_to_info_file, self._get_info_file_dir()):
                         logger.print_info_log('Информационное сообщение для сообщения {} отправлено'.format(self.pkg_name))
+                if SEND_EMAIL_RESPONSE is True:
+                    subject, msg = email_template.zip_error(self.pkg_name)
+                    email.send_email(subject, msg)
             return False
         return True
     
@@ -78,13 +87,22 @@ class ErrorHandlers:
                 if SEND_INFO_FILES is True:
                     if fs.cp(self.path_to_info_file, self._get_info_file_dir()):
                         logger.print_info_log('Информационное сообщение для сообщения {} отправлено'.format(self.pkg_name))
+                if SEND_EMAIL_RESPONSE is True:
+                    subject, msg = email_template.white_list_error(self.pkg_name)
+                    email.send_email(subject, msg)
             return False
         return True
     
     def check_errors(self):
-        if (self._check_content_filter_status is False or
-            self._check_zip_filter_status is False or
-            self._check_white_list_filter_status is False):
+        print('Проверяем ошибки в процессе обработки ТК')
+        
+        content_filter_status_result = self._check_content_filter_status()
+        zip_filter_status_result = self._check_zip_filter_status()
+        white_list_filter_status_result = self._check_white_list_filter_status()
+        
+        if (content_filter_status_result is False or
+            zip_filter_status_result is False or
+            white_list_filter_status_result is False):
 
             fs.rm(self.path_to_pkg)
             fs.cp(self.path_to_info_file, BACKUP_INFO_FILES)
